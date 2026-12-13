@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Redirecting…</title>
+  </head>
+  <body>
+    <script>
+      const segments = window.location.pathname.split('/').filter(Boolean)
+      const adminIndex = segments.indexOf('admin')
+      const publicRoutes = ['about', 'education', 'facilities', 'teachers', 'gallery', 'students', 'events', 'videos', 'admission', 'fees', 'contact', 'privacy', 'terms', 'notices']
+      let baseSegments
+      let route
+
+      if (adminIndex >= 0) {
+        baseSegments = segments.slice(0, adminIndex)
+        route = `/${segments.slice(adminIndex).join('/')}`
+      } else {
+        const lastSegment = segments[segments.length - 1]
+        if (publicRoutes.includes(lastSegment)) {
+          baseSegments = segments.slice(0, -1)
+          route = `/${lastSegment}`
+        } else {
+          baseSegments = segments.slice(0, -1)
+          route = '/'
+        }
+      }
+
+      const base = `/${baseSegments.join('/')}${baseSegments.length ? '/' : ''}`
+      window.location.replace(`${base}#${route}`)
+    </script>
+  </body>
+</html>
