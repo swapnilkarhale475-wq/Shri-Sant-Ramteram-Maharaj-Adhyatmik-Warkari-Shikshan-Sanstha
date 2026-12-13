@@ -1,14 +1,11 @@
+
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-  <url><loc>https://your-github-pages-domain.example/</loc></url>
-  <url><loc>https://your-github-pages-domain.example/#/about</loc></url>
-  <url><loc>https://your-github-pages-domain.example/#/education</loc></url>
-  <url><loc>https://your-github-pages-domain.example/#/facilities</loc></url>
-  <url><loc>https://your-github-pages-domain.example/#/teachers</loc></url>
-  <url><loc>https://your-github-pages-domain.example/#/gallery</loc></url>
-  <url><loc>https://your-github-pages-domain.example/#/admission</loc></url>
-  <url><loc>https://your-github-pages-domain.example/#/fees</loc></url>
-  <url><loc>https://your-github-pages-domain.example/#/contact</loc></url>
-  <url><loc>https://your-github-pages-domain.example/#/privacy</loc></url>
-  <url><loc>https://your-github-pages-domain.example/#/terms</loc></url>
+
+  <url>
+    <loc>https://swapnilkarhale475-wq.github.io/Shri-Sant-Ramteram-Maharaj-Adhyatmik-Warkari-Shikshan-Sanstha/</loc>
+    <changefreq>weekly</changefreq>
+    <priority>1.0</priority>
+  </url>
+
 </urlset>
