@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://your-github-pages-domain.example/sitemap.xml
+Sitemap: https://swapnilkarhale475-wq.github.io/Shri-Sant-Ramteram-Maharaj-Adhyatmik-Warkari-Shikshan-Sanstha/sitemap.xml
