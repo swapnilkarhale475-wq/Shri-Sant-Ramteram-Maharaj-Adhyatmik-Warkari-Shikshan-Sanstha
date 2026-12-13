@@ -209,12 +209,10 @@ export default function AdminManager({ tab, lang }) {
 
   const chooseFile = (field, file, type) => {
     if (!file) return
-    const validTypes = type === 'image'
-      ? ['image/jpeg', 'image/png', 'image/webp', 'image/gif']
-      : ['video/mp4', 'video/webm', 'video/quicktime']
-    if (!validTypes.includes(file.type)) {
+    const validTypePrefix = type === 'image' ? 'image/' : 'video/'
+    if (!file.type.startsWith(validTypePrefix)) {
       setError(true)
-      setStatus(type === 'image' ? 'JPEG, PNG, WebP किंवा GIF प्रतिमा निवडा.' : 'MP4, WebM किंवा QuickTime व्हिडिओ निवडा.')
+      setStatus(type === 'image' ? 'वैध प्रतिमा निवडा.' : 'वैध व्हिडिओ निवडा.')
       return
     }
     if (file.size > maxFileSize) {
@@ -452,8 +450,7 @@ export default function AdminManager({ tab, lang }) {
                       <input
                         id={fieldId}
                         type="file"
-                        accept={type === 'image' ? 'image/*' : 'video/mp4,video/webm,video/quicktime'}
-                        capture={type === 'image' ? 'environment' : undefined}
+                        accept={type === 'image' ? 'image/*' : 'video/*'}
                         onChange={event => chooseFile(key, event.target.files?.[0], type)}
                       />
                       {pendingFiles[key] && <span>{pendingFiles[key].name}</span>}
