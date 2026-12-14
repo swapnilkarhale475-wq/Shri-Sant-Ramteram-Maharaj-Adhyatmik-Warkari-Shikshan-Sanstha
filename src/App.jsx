@@ -1,749 +1,161 @@
-import { HashRouter, Navigate, NavLink, Route, Routes, useLocation, useNavigate } from 'react-router-dom'
-import { createContext, useContext, useEffect, useState } from 'react'
-import {
-  BookOpen, Building2, CalendarDays, ChevronLeft, ChevronRight, GalleryHorizontal,
-  HeartHandshake, Landmark, Languages, Mail, MapPin, Menu, Phone, ShieldCheck,
-  Play, Users, X
-} from 'lucide-react'
-import './App.css'
-import { supabase } from './lib/supabase'
-import AdminManager from './components/AdminManager'
-
-const PHONE = '7798559997'
-const ADDRESS = 'श्री क्षेत्र कडोळी, ता. सेनगाव, जि. हिंगोली, महाराष्ट्र.'
-const LOGO_BUCKET = 'institution-media'
-const InstitutionLogoContext = createContext('')
-
-const content = {
-  mr: {
-    nav: ['मुख्यपृष्ठ', 'आमच्याबद्दल', 'शिक्षण', 'गुरुकुल', 'शिक्षक', 'गॅलरी', 'प्रवेश', 'शुल्क', 'संपर्क'],
-    links: ['/', '/about', '/education', '/facilities', '/teachers', '/gallery', '/admission', '/fees', '/contact'],
-    admission: 'प्रवेश चौकशी',
-    explore: 'शिक्षण पहा',
-    slogan: 'संस्कारयुक्त शिक्षण, आध्यात्मिक ज्ञान आणि विद्यार्थ्यांचा सर्वांगीण विकास.',
-    institute: 'श्री संत रमतेराम महाराज आध्यात्मिक वारकरी शिक्षण संस्था',
-    intro: 'वारकरी परंपरेला आधुनिक शालेय शिक्षण आणि आध्यात्मिक मूल्यांसह जोडणारी गुरुकुलशैलीची शिक्षण संस्था.',
-  },
-  en: {
-    nav: ['Home', 'About', 'Education', 'Gurukul', 'Teachers', 'Gallery', 'Admission', 'Fees', 'Contact'],
-    links: ['/', '/about', '/education', '/facilities', '/teachers', '/gallery', '/admission', '/fees', '/contact'],
-    admission: 'Admission Enquiry',
-    explore: 'Explore Education',
-    slogan: 'Value-based education, spiritual knowledge and holistic development of students.',
-    institute: 'Shri Sant Ramteram Maharaj Adhyatmik Warkari Shikshan Sanstha',
-    intro: 'An institution connecting the Warkari tradition with modern school education and spiritual values.',
-  },
+@import url('https://fonts.googleapis.com/css2?family=Noto+Sans+Devanagari:wght@400;500;600;700;800&family=Tiro+Devanagari+Marathi:wght@400&display=swap');
+:root {
+  --saffron:#F28C00; --maroon:#A51F2B; --cream:#FFF8E8; --gold:#D4A017;
+  --ink:#30241f; --muted:#75665f; --line:#eadbc7; --white:#fff;
+  font-family:'Noto Sans Devanagari','Segoe UI',sans-serif;color:var(--ink);background:var(--white);
+  font-synthesis:none;text-rendering:optimizeLegibility;
 }
+*{box-sizing:border-box} html{scroll-behavior:smooth} body{margin:0;min-width:320px} button,input,textarea,select{font:inherit} button,a{cursor:pointer} a{text-decoration:none;color:inherit} img{max-width:100%}
+.container{width:min(1180px,calc(100% - 40px));margin:auto}.site-shell{min-height:100vh}.topbar{position:sticky;top:0;z-index:50;background:rgba(255,255,255,.96);box-shadow:0 1px 0 var(--line);backdrop-filter:blur(12px)}
+.announcement{height:34px;background:var(--maroon);color:#fff;display:flex;align-items:center;justify-content:center;gap:8px;font-size:13px}
+.nav-wrap{height:82px;display:flex;align-items:center;gap:20px}.brand{display:flex;align-items:center;gap:11px;min-width:290px}.brand-mark{width:48px;height:48px;border-radius:50%;display:grid;place-items:center;flex:none;background:linear-gradient(145deg,var(--gold),var(--saffron));color:#fff;font-family:'Tiro Devanagari Marathi',serif;font-size:29px;border:3px solid #fff4d6;box-shadow:0 4px 18px #a51f2b22}.brand strong,.brand span{display:block}.brand strong{font-size:15px;line-height:1.25}.brand span{font-size:11px;color:var(--muted);margin-top:3px}.nav-links{display:flex;align-items:center;justify-content:flex-end;gap:16px;flex:1}.nav-links a{font-size:14px;font-weight:600;padding:28px 0;border-bottom:3px solid transparent}.nav-links a.active{color:var(--maroon);border-bottom-color:var(--saffron)}.language-button,.menu-button{border:1px solid var(--line);background:#fff;color:var(--maroon);border-radius:999px;display:flex;align-items:center;gap:6px;padding:8px 12px;font-weight:700}.menu-button{display:none}
+.brand-logo{width:48px;height:48px;object-fit:contain;flex:none;border-radius:50%;border:2px solid #fff4d6;background:#fff;box-shadow:0 4px 18px #a51f2b22}
+.hero-section{position:relative;overflow:hidden;background:linear-gradient(110deg,#fffaf0 0%,#fff8e8 58%,#f7e0bc 100%);min-height:570px}.hero-pattern{position:absolute;inset:0;opacity:.15;background-image:radial-gradient(circle at 1px 1px,var(--gold) 1px,transparent 0);background-size:26px 26px}.hero-grid{position:relative;display:grid;grid-template-columns:1.08fr .92fr;align-items:center;min-height:570px}.hero-copy{padding:56px 30px 56px 0}.eyebrow{display:inline-flex;color:var(--maroon);font-weight:800;text-transform:uppercase;letter-spacing:.12em;font-size:12px}.hero-copy h1{font-family:'Tiro Devanagari Marathi',serif;font-size:62px;line-height:1.12;margin:18px 0 20px;letter-spacing:-1px}.hero-copy h1 em{color:var(--maroon);font-style:normal}.hero-copy>p{max-width:620px;font-size:20px;line-height:1.75;color:#63544c}.hero-actions{display:flex;gap:12px;margin-top:30px}.btn{min-height:48px;border-radius:7px;padding:12px 20px;border:1px solid transparent;display:inline-flex;align-items:center;justify-content:center;gap:8px;font-weight:800;transition:.2s}.btn.primary{background:var(--maroon);color:#fff;box-shadow:0 10px 24px #a51f2b24}.btn.primary:hover{background:#871825;transform:translateY(-2px)}.btn.outline{border-color:var(--maroon);color:var(--maroon);background:#fff}.hero-visual{position:relative;height:440px}.visual-frame{position:absolute;inset:36px 0 36px 30px;border:1px solid #d4a01766;border-radius:210px 210px 24px 24px;padding:14px;background:#fff9eb;box-shadow:0 30px 70px #7c351c1c}.temple-placeholder{height:100%;border-radius:190px 190px 12px 12px;background:linear-gradient(155deg,#ead0a5,#fff3d4);display:flex;flex-direction:column;align-items:center;justify-content:flex-end;text-align:center;padding:44px 36px;color:var(--maroon);border:1px solid #d4a01755}.temple-placeholder strong{margin-top:12px;font-size:22px}.temple-placeholder span{max-width:300px;margin-top:8px;color:var(--muted);font-size:13px}
+.section{padding:82px 0}.cream{background:var(--cream)}.section-heading h2,.split-section h2,.prose h2{font-family:'Tiro Devanagari Marathi',serif;font-size:42px;margin:10px 0 20px}.centered{text-align:center}.highlight-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;margin-top:36px}.highlight-card{border:1px solid var(--line);border-radius:12px;padding:30px;background:#fff;box-shadow:0 12px 40px #7b4d2310}.icon-box{width:52px;height:52px;border-radius:50%;display:grid;place-items:center;background:#fff1d7;color:var(--maroon)}.highlight-card h3{font-size:19px;margin:18px 0 8px}.highlight-card p{color:var(--muted);line-height:1.7}.split-section{display:grid;grid-template-columns:.85fr 1.15fr;gap:70px;align-items:center}.split-section>div:first-child p{color:var(--muted);line-height:1.8}.text-link{display:inline-flex;align-items:center;color:var(--maroon);font-weight:800;margin-top:12px}.feature-list{display:grid;grid-template-columns:1fr 1fr;gap:12px}.feature-list div{background:#fff;border:1px solid var(--line);border-radius:8px;padding:16px;display:flex;align-items:center;gap:10px;font-weight:700}.feature-list svg{color:var(--saffron)}
+.page-hero{min-height:260px;background:linear-gradient(120deg,#fff8e8,#f4dfb8);display:flex;align-items:center;border-bottom:1px solid var(--line)}.page-hero h1{font-family:'Tiro Devanagari Marathi',serif;font-size:46px;margin:12px 0 8px}.page-hero p{color:var(--muted);font-size:17px}.prose{max-width:980px}.prose>p{font-size:18px;line-height:1.9}.info-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-top:38px}.info-grid article{border:1px solid var(--line);padding:24px;border-radius:10px}.info-grid svg{color:var(--maroon)}.info-grid h3{margin:14px 0 8px}.info-grid p{color:var(--muted);line-height:1.7}
+.course-banner{display:flex;gap:18px;align-items:center;background:var(--maroon);color:#fff;border-radius:12px;padding:26px 30px}.course-banner svg{width:44px;height:44px}.course-banner h2{margin:0}.course-banner p{margin:5px 0 0;color:#f7d9bd}.course-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-top:22px}.course-grid article{border:1px solid var(--line);border-radius:9px;padding:20px;min-height:120px}.course-grid span{color:var(--gold);font-weight:800}.course-grid h3{font-size:16px;margin:14px 0 0}.facility-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}.facility-grid article{border:1px solid var(--line);border-radius:10px;padding:24px}.facility-grid h3{min-height:48px;font-size:17px}.facility-grid p{color:var(--muted);line-height:1.65;font-size:14px}.empty-state{text-align:center;border:1px dashed var(--line);border-radius:12px;padding:70px 20px}.empty-state svg{color:var(--gold);width:42px;height:42px}.empty-state h2{margin:16px 0 8px}.empty-state p{color:var(--muted)}
+.form-layout{display:grid;grid-template-columns:.75fr 1.25fr;gap:24px}.info-card,.form-card{border:1px solid var(--line);border-radius:12px;padding:32px;background:#fff}.info-card{background:var(--cream)}.info-card h2,.form-card h2{margin:0 0 18px;font-size:24px}.info-card ol{padding-left:22px}.info-card li{margin:12px 0;line-height:1.7}.notice-box{border-left:4px solid var(--saffron);background:#fff;padding:16px;margin-top:24px;line-height:1.7}.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}.form-grid label{font-size:14px;font-weight:700}.form-grid label.full{grid-column:1/-1}.form-grid input,.form-grid textarea{display:block;width:100%;border:1px solid #d9cdbb;border-radius:7px;padding:11px 12px;margin-top:7px;background:#fff}.form-grid input:focus,.form-grid textarea:focus{outline:2px solid #f28c0033;border-color:var(--saffron)}.form-card>.btn{margin-top:18px}.form-status{margin-top:14px;border-radius:7px;background:#fff4d6;border:1px solid #edca82;padding:12px;line-height:1.6}.fee-card{max-width:760px;margin:auto;border:1px solid var(--line);border-radius:14px;padding:44px;text-align:center}.fee-card>span{color:var(--muted)}.fee-card>strong{display:block;color:var(--maroon);font-size:58px;margin:8px 0 24px}.installments{display:grid;grid-template-columns:1fr 1fr;border:1px solid var(--line);border-radius:10px}.installments article{padding:22px}.installments article+article{border-left:1px solid var(--line)}.installments small,.installments b{display:block}.installments b{font-size:24px;margin-top:6px}.fee-card>p{line-height:1.7;color:var(--muted);margin:24px 0}.info-card p{display:flex;align-items:flex-start;gap:8px;line-height:1.7}.contact-actions{display:flex;gap:10px;margin:20px 0}.maps-link{display:inline-flex;align-items:center;color:var(--maroon);font-weight:800}
+footer{background:#40151a;color:#fff;padding-top:54px}.footer-grid{display:grid;grid-template-columns:1.5fr .75fr .9fr;gap:50px;padding-bottom:45px}.footer-brand{display:flex;align-items:center;gap:12px}.footer-brand strong{max-width:350px}.footer-grid p{color:#dac9c5;line-height:1.7}.footer-grid h3{color:#f5bd61;margin-top:4px}.footer-grid div>a{display:flex;align-items:center;gap:8px;margin:9px 0;color:#dac9c5}.footer-bottom{border-top:1px solid #ffffff18;min-height:58px;display:flex;align-items:center;justify-content:space-between;padding:0 max(20px,calc((100% - 1180px)/2));font-size:13px;color:#dac9c5}.footer-bottom span:last-child{display:flex;align-items:center;gap:6px}.whatsapp-float{position:fixed;right:18px;bottom:18px;z-index:45;height:52px;border-radius:30px;background:#1fa855;color:#fff;display:flex;align-items:center;gap:8px;padding:0 16px;box-shadow:0 10px 30px #1fa85555;font-weight:800}
+.admin-login{min-height:100vh;display:grid;place-items:center;background:linear-gradient(145deg,var(--cream),#f1d6aa)}.admin-login .form-card{width:min(430px,calc(100% - 30px));text-align:center}.admin-login .brand-mark{margin:0 auto}.admin-login h1{font-size:28px;margin:14px 0 4px}.admin-login p{color:var(--muted);margin:0 0 20px}.admin-login label{text-align:left}.admin-login input{width:100%;border:1px solid var(--line);border-radius:7px;padding:11px;margin:7px 0 14px}.admin-login .btn{width:100%}.admin-shell{min-height:100vh;display:grid;grid-template-columns:250px 1fr;background:#faf8f4}.admin-shell aside{background:#3f171b;color:#fff;padding:20px;display:flex;flex-direction:column}.admin-brand{display:flex;align-items:center;gap:10px;padding:5px 0 24px}.admin-brand .brand-mark{width:42px;height:42px}.admin-shell aside nav{display:flex;flex-direction:column}.admin-shell aside nav button{border:0;background:transparent;color:#decac6;text-align:left;padding:10px 12px;border-radius:6px;text-transform:capitalize}.admin-shell aside nav button.active{background:#fff1d7;color:var(--maroon);font-weight:800}.logout{margin-top:auto;border:1px solid #ffffff33;background:transparent;color:#fff;border-radius:6px;padding:10px}.admin-shell main{min-width:0}.admin-shell main header{height:82px;background:#fff;border-bottom:1px solid var(--line);display:flex;align-items:center;padding:0 32px}.admin-shell main header h1{margin:2px 0;text-transform:capitalize}.admin-shell main header span{color:var(--muted);font-size:13px}.admin-content{padding:32px}.stat-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:12px}.stat-grid article{background:#fff;border:1px solid var(--line);border-radius:9px;padding:22px}.stat-grid strong,.stat-grid span{display:block}.stat-grid strong{font-size:34px;color:var(--maroon)}.stat-grid span{color:var(--muted);margin-top:8px}.manager{background:#fff;border:1px solid var(--line);border-radius:10px;padding:22px}.manager-head{display:flex;justify-content:space-between;align-items:center}.manager-head h2{text-transform:capitalize}.manager-head span{color:var(--muted)}.records{display:grid;gap:10px}.records article{border:1px solid var(--line);border-radius:8px;padding:14px;display:flex;flex-wrap:wrap;gap:12px}.records article>div{min-width:140px}.records small,.records span{display:block}.records small{color:var(--muted);text-transform:uppercase;font-size:10px}.records select{margin-left:auto;border:1px solid var(--line);border-radius:6px;padding:6px}.loading{text-align:center;padding:80px}
+@media(max-width:1100px){.nav-wrap{height:auto;min-height:82px}.nav-links{position:absolute;left:20px;right:20px;top:116px;background:#fff;border:1px solid var(--line);border-radius:10px;padding:12px;display:none;box-shadow:0 18px 45px #3d241322}.nav-links.open{display:grid}.nav-links a{padding:10px}.brand{margin-right:auto}.menu-button{display:flex}.hero-grid{grid-template-columns:1fr 0.8fr}.hero-copy h1{font-size:48px}.course-grid{grid-template-columns:repeat(3,1fr)}.facility-grid{grid-template-columns:repeat(2,1fr)}.stat-grid{grid-template-columns:repeat(3,1fr)}}
+@media(max-width:760px){.container{width:min(100% - 28px,1180px)}.announcement{font-size:11px}.nav-wrap{height:72px}.brand{min-width:0}.brand-mark{width:42px;height:42px}.brand strong{font-size:12px}.brand span{font-size:9px}.language-button{padding:7px}.nav-links{top:106px}.hero-section,.hero-grid{min-height:auto}.hero-grid{grid-template-columns:1fr}.hero-copy{padding:48px 0 28px}.hero-copy h1{font-size:39px}.hero-copy>p{font-size:17px}.hero-actions{flex-wrap:wrap}.hero-visual{height:320px}.visual-frame{inset:12px 20px 24px}.section{padding:58px 0}.section-heading h2,.split-section h2,.prose h2{font-size:34px}.highlight-grid,.info-grid,.split-section,.form-layout,.footer-grid{grid-template-columns:1fr}.highlight-grid{gap:12px}.split-section{gap:30px}.feature-list{grid-template-columns:1fr}.page-hero{min-height:220px}.page-hero h1{font-size:36px}.course-grid{grid-template-columns:1fr 1fr}.facility-grid{grid-template-columns:1fr}.form-grid{grid-template-columns:1fr}.form-grid label.full{grid-column:auto}.form-layout{gap:14px}.info-card,.form-card{padding:22px}.fee-card{padding:28px 18px}.fee-card>strong{font-size:44px}.installments{grid-template-columns:1fr}.installments article+article{border-left:0;border-top:1px solid var(--line)}.footer-grid{gap:28px}.footer-bottom{padding:14px 20px;gap:8px;flex-direction:column}.whatsapp-float span{display:none}.whatsapp-float{width:52px;padding:0;justify-content:center}.admin-shell{grid-template-columns:1fr}.admin-shell aside{position:sticky;top:0;z-index:20;min-height:auto;padding:10px;display:block}.admin-brand{display:none}.admin-shell aside nav{flex-direction:row;overflow:auto}.admin-shell aside nav button{white-space:nowrap}.logout{position:absolute;right:10px;top:10px}.admin-content{padding:18px}.admin-shell main header{height:70px;padding:0 18px}.stat-grid{grid-template-columns:1fr 1fr}.manager-head{align-items:flex-start}.manager-head span{display:none}}
 
-function ScrollTop() {
-  const { pathname } = useLocation()
-  useEffect(() => { window.scrollTo({ top: 0, behavior: 'smooth' }) }, [pathname])
-  return null
+.shorts-gallery{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(170px,210px);gap:14px;overflow-x:auto;padding:10px 2px 18px;scroll-snap-type:x mandatory}.short-card{min-height:280px;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:#fff;scroll-snap-align:start}.short-card img{width:100%;height:230px;object-fit:cover}.short-card strong{display:block;padding:12px;font-size:14px}.short-placeholder{height:230px;display:grid;place-items:center;background:#f4dfb8;color:var(--maroon);font-weight:800}.profile-grid,.gallery-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}.profile-card,.gallery-grid article{border:1px solid var(--line);border-radius:10px;overflow:hidden;padding-bottom:14px}.profile-card img,.gallery-grid article img{width:100%;height:230px;object-fit:cover}.profile-card h3,.profile-card p,.profile-card small,.gallery-grid h3,.gallery-grid small{display:block;margin:10px 14px 0}.profile-card p{color:var(--muted)}.gallery-grid small{color:var(--muted)}.admin-record-form{border-top:1px solid var(--line);margin-top:18px;padding-top:18px}.admin-record-form .form-grid select{display:block;width:100%;border:1px solid #d9cdbb;border-radius:7px;padding:11px;margin-top:7px}.admin-record-form label input[type="checkbox"]{width:auto;display:inline-block;margin-left:10px}.upload-control img{display:block;width:160px;height:110px;object-fit:cover;border-radius:8px;margin-top:10px}.admin-record-list article{align-items:center}.admin-record-list .btn{margin-left:auto}.btn.danger{border:1px solid #b42318;background:#fff;color:#b42318;border-radius:7px;padding:9px 12px}.footer-grid{grid-template-columns:1.5fr .75fr .9fr .7fr}
+@media(max-width:760px){.profile-grid,.gallery-grid{grid-template-columns:1fr 1fr}.profile-card img,.gallery-grid article img{height:180px}.footer-grid{grid-template-columns:1fr}.admin-record-list .btn{margin-left:0}}
+
+.dashboard-card{width:100%;text-align:left;color:inherit;font:inherit;cursor:pointer}.dashboard-card:hover,.dashboard-card:focus-visible{border-color:var(--saffron);box-shadow:0 8px 22px #7b4d2314}.dashboard-card:focus-visible,.admin-shell button:focus-visible,.admin-record-form input:focus-visible,.admin-record-form select:focus-visible,.admin-record-form textarea:focus-visible{outline:3px solid #f28c0066;outline-offset:2px}.form-status.error{background:#fff0ee;border-color:#e8aaa4;color:#8f1b15}.admin-login .form-status{margin-top:14px}.admin-record-form .upload-control{margin-top:8px}.upload-control input[type=file]{padding:8px}.upload-control small{display:block;color:var(--muted);font-weight:400;margin-top:6px}.upload-control img{width:min(100%,240px);height:150px;object-fit:cover}.upload-progress{display:flex;align-items:center;gap:10px;margin-top:10px}.upload-progress progress{width:min(100%,280px);height:18px;accent-color:var(--maroon)}.record-preview{width:72px;height:60px;object-fit:cover;border-radius:6px}.video-preview{display:block;width:min(100%,400px);max-height:300px;margin-top:10px;border-radius:8px}.admin-record-list article .btn{min-height:44px}.manager-head .btn{min-height:48px}.notice-list{display:grid;gap:16px}.notice-list article{padding:22px;border:1px solid var(--line);border-radius:10px;background:#fff}.notice-list h2{margin:0 0 10px;color:var(--maroon);font-size:21px}.notice-list p{margin:0;color:var(--muted);line-height:1.75}.gallery-grid article .text-link{margin:10px 14px 0}.admin-content>.form-status{margin:0 0 18px}
+.logo-manager-preview{display:block;width:min(100%,260px);height:180px;object-fit:contain;margin:20px 0;padding:12px;border:1px solid var(--line);border-radius:10px;background:#fff}.logo-manager-form{display:grid;justify-items:start;gap:12px;margin-top:20px}.logo-manager-form label{display:grid;gap:8px;font-weight:700}.logo-manager-form input[type=file]{max-width:100%;padding:8px;border:1px solid var(--line);border-radius:7px}.logo-manager-form p{margin:0;color:var(--muted);line-height:1.65}
+@media(max-width:760px){.dashboard-card{min-height:112px}.manager{padding:16px}.admin-record-list article{align-items:flex-start}.record-preview{width:64px;height:54px}.admin-record-list article>div{flex:1 1 120px}.admin-record-list article .btn{flex:1 1 calc(50% - 8px)}.upload-control input[type=file]{max-width:100%}}
+
+.site-shell{overflow-x:clip}
+.temple-placeholder.has-photo{position:relative;overflow:hidden;padding:0;border:0}
+.hero-photo{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.hero-photo-caption{position:absolute;inset:auto 0 0;padding:38px 18px 16px;background:linear-gradient(transparent,#26130dcc);color:#fff;font-weight:800;text-align:left}
+.home-intro{padding:60px 0 52px}
+.home-intro-inner{max-width:850px;text-align:center}
+.home-intro-inner h2{font-family:'Tiro Devanagari Marathi',serif;font-size:clamp(28px,4vw,40px);line-height:1.35;color:var(--maroon);margin:12px 0}
+.home-intro-inner p{font-size:18px;line-height:1.8;color:var(--muted);margin:0 auto}
+.home-intro-inner .text-link{margin-top:16px}
+.feature-list div>span{display:grid;gap:4px;min-width:0}
+.feature-list div>span strong{line-height:1.5}
+.feature-list div>span small{color:var(--muted);font-size:13px;font-weight:400;line-height:1.55}
+.section-heading-row{display:flex;align-items:flex-end;justify-content:space-between;gap:18px;margin-bottom:24px}
+.section-heading-row .section-heading h2{margin-bottom:0}
+.gallery-filters{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 22px}
+.filter-chip{min-height:42px;padding:8px 14px;border:1px solid var(--line);border-radius:999px;background:#fff;color:var(--ink);font-weight:700;transition:background .18s ease,color .18s ease,border-color .18s ease}
+.filter-chip:hover,.filter-chip.active{background:var(--maroon);border-color:var(--maroon);color:#fff}
+.home-gallery-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
+.home-gallery-card{position:relative;display:block;width:100%;aspect-ratio:4/3;padding:0;overflow:hidden;border:1px solid var(--line);border-radius:12px;background:#f4dfb8;text-align:left}
+.home-gallery-card img{display:block;width:100%;height:100%;object-fit:cover;transition:transform .35s ease}
+.home-gallery-card:hover img,.home-gallery-card:focus-visible img{transform:scale(1.045)}
+.home-gallery-card>span{position:absolute;inset:auto 0 0;padding:34px 14px 12px;color:#fff;font-weight:800;background:linear-gradient(transparent,#20130fc9)}
+.home-empty-state{min-height:150px;display:grid;place-content:center;justify-items:center;gap:10px;padding:24px;border:1px dashed var(--line);border-radius:12px;color:var(--muted);text-align:center}
+.home-empty-state svg{color:var(--gold)}
+.home-empty-state p,.home-section-note{margin:0;line-height:1.7;color:var(--muted)}
+.home-data-error{margin:14px 0 0;color:#8f1b15;font-size:13px}
+.home-course-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+.home-course-grid article{min-width:0;min-height:145px;padding:20px;border:1px solid var(--line);border-radius:11px;background:#fff;box-shadow:0 8px 24px #7b4d230a}
+.home-course-grid article>span{color:var(--gold);font-weight:800}
+.home-course-grid h3{margin:12px 0 6px;color:var(--maroon);font-size:17px}
+.home-course-grid p{margin:0;color:var(--muted);font-size:14px;line-height:1.65}
+.home-profile-sections{display:grid;grid-template-columns:1fr 1fr;gap:42px}
+.home-profile-sections>div{min-width:0}
+.home-profile-sections .section-heading-row{align-items:center;margin-bottom:18px}
+.home-profile-sections .section-heading h2{font-size:32px}
+.home-people-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.home-person-card{min-width:0;overflow:hidden;padding-bottom:12px;border:1px solid var(--line);border-radius:10px;background:#fff}
+.home-person-card img{display:block;width:100%;height:150px;object-fit:cover;background:#f4dfb8}
+.home-person-card h3,.home-person-card p,.home-person-card small{display:block;margin:10px 11px 0}
+.home-person-card h3{font-size:15px;line-height:1.5}
+.home-person-card p,.home-person-card small{color:var(--muted);font-size:13px;line-height:1.55}
+.home-event-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.home-event-card{overflow:hidden;border:1px solid var(--line);border-radius:12px;background:#fff}
+.home-event-card>img{display:block;width:100%;height:190px;object-fit:cover;background:#f4dfb8}
+.home-event-card>div{padding:16px}
+.home-event-card small,.home-video-caption small{color:var(--maroon);font-weight:800}
+.home-event-card h3{margin:7px 0;font-size:18px}
+.home-event-card p{margin:0;color:var(--muted);line-height:1.65;font-size:14px}
+.home-video-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.home-video-card{min-width:0;padding:0;overflow:hidden;border:1px solid var(--line);border-radius:12px;background:#fff;text-align:left;transition:transform .2s ease,box-shadow .2s ease}
+.home-video-card:hover{transform:translateY(-3px);box-shadow:0 12px 28px #7b4d2314}
+.home-video-card>img,.home-video-placeholder{display:grid;width:100%;height:190px;object-fit:cover;background:linear-gradient(145deg,#fff1d7,#f4dfb8);color:var(--maroon);place-items:center}
+.home-video-caption{display:grid;gap:7px;padding:14px}
+.home-video-caption strong{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.home-video-caption>span{display:flex;align-items:center;gap:6px;color:var(--maroon);font-weight:800}
+.home-social-links{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-top:22px}
+.home-social-links strong{margin-right:4px}
+.home-social-links a,.video-widget-socials a{padding:8px 12px;border:1px solid var(--line);border-radius:999px;color:var(--maroon);font-weight:700}
+.home-social-links a:hover,.video-widget-socials a:hover{background:var(--cream)}
+.home-contact-section{background:var(--cream)}
+.home-contact{display:grid;grid-template-columns:1.2fr .8fr;align-items:center;gap:32px;padding:34px;border:1px solid var(--line);border-radius:16px;background:#fff}
+.home-contact h2{font-family:'Tiro Devanagari Marathi',serif;font-size:clamp(28px,4vw,38px);line-height:1.35;margin:10px 0 18px}
+.home-contact p{display:flex;align-items:center;gap:10px;color:var(--muted);line-height:1.7}
+.home-contact p svg{flex:none;color:var(--maroon)}
+.home-contact-actions{display:flex;flex-wrap:wrap;align-items:center;gap:10px}
+.home-contact-actions .text-link{width:100%}
+.video-widget{position:fixed;right:18px;bottom:82px;z-index:46;display:grid;justify-items:end;gap:12px}
+.video-widget-toggle{display:flex;align-items:center;justify-content:center;gap:8px;min-height:52px;padding:0 17px;border:0;border-radius:999px;background:var(--maroon);color:#fff;box-shadow:0 10px 28px #40151a40;font-weight:800}
+.video-widget-toggle:hover{background:#871825}
+.video-widget-panel{width:min(350px,calc(100vw - 28px));max-height:min(62vh,440px);overflow:auto;border:1px solid var(--line);border-radius:14px;background:#fff;box-shadow:0 18px 50px #30131038}
+.video-widget-heading,.video-player-heading{position:sticky;top:0;z-index:1;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 16px;background:#fff;border-bottom:1px solid var(--line)}
+.video-widget-close,.media-modal-close{display:grid;place-items:center;flex:none;width:40px;height:40px;border:0;border-radius:50%;background:#fff1d7;color:var(--maroon)}
+.video-widget-list{display:grid;padding:8px}
+.video-widget-item{display:flex;align-items:center;gap:11px;padding:12px 10px;border:0;border-bottom:1px solid #f1e8dc;background:#fff;color:var(--maroon);text-align:left}
+.video-widget-item:last-child{border-bottom:0}
+.video-widget-item>span{display:grid;min-width:0;gap:3px}
+.video-widget-item strong{overflow:hidden;color:var(--ink);text-overflow:ellipsis;white-space:nowrap}
+.video-widget-item small{color:var(--muted);text-transform:capitalize}
+.video-widget-empty{padding:6px 16px;color:var(--muted)}
+.video-widget-socials{display:flex;flex-wrap:wrap;gap:8px;padding:12px 14px 16px;border-top:1px solid var(--line)}
+.video-widget-socials a{text-transform:capitalize}
+.video-player-overlay,.image-lightbox{position:fixed;inset:0;z-index:100;display:grid;place-items:center;padding:20px;background:#170d0de8}
+.video-player-dialog{width:min(900px,100%);overflow:hidden;border-radius:14px;background:#fff;box-shadow:0 24px 80px #0008}
+.video-player-heading{position:static}
+.video-player-dialog iframe{display:block;width:100%;aspect-ratio:16/9;border:0;background:#160e0e}
+.video-external-link{min-height:240px;display:grid;place-content:center;justify-items:center;gap:12px;padding:24px;text-align:center}
+.video-external-link p{color:var(--muted)}
+.image-lightbox{grid-template-rows:auto minmax(0,1fr) auto;gap:12px}
+.image-lightbox .media-modal-close{justify-self:end}
+.image-lightbox img{max-width:min(100%,1100px);max-height:calc(100vh - 130px);object-fit:contain;border-radius:8px}
+.image-lightbox p{margin:0;color:#fff;text-align:center;font-weight:700}
+@media(max-width:1100px){.home-gallery-grid,.home-course-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.home-profile-sections{gap:26px}.home-people-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:760px){.home-intro{padding:46px 0}.home-intro-inner p{font-size:16px}.section-heading-row{align-items:flex-start}.section-heading-row>.btn{flex:none;min-height:42px;padding:9px 11px;font-size:13px}.home-gallery-grid,.home-course-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}.gallery-filters{gap:7px}.filter-chip{min-height:40px;padding:7px 11px;font-size:13px}.home-profile-sections,.home-event-grid,.home-video-grid,.home-contact{grid-template-columns:1fr}.home-profile-sections{gap:38px}.home-people-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.home-person-card img{height:170px}.home-event-card>img,.home-video-card>img,.home-video-placeholder{height:180px}.home-contact{padding:23px;gap:14px}.home-contact-actions{align-items:stretch}.home-contact-actions .btn{flex:1 1 100%}.video-widget{right:14px;bottom:82px}.video-widget-panel{max-height:58vh}.video-player-overlay,.image-lightbox{padding:12px}.video-player-dialog iframe{aspect-ratio:16/10}}
+@media(max-width:380px){.section-heading-row{flex-direction:column;align-items:flex-start}.home-gallery-grid{gap:8px}.home-gallery-card>span{padding:28px 9px 9px;font-size:13px}.home-person-card img{height:140px}}
+@media(prefers-reduced-motion:reduce){.home-gallery-card img,.home-video-card,.filter-chip{transition:none}}
+
+.hero-visual{display:grid;place-items:center}
+.hero-institution-image{display:block;width:min(100%,410px);aspect-ratio:1/1;padding:8px;border:1px solid #d4a01766;border-radius:22px;background:#fff;box-shadow:0 24px 56px #7c351c24}
+.hero-institution-image img{display:block;width:100%;height:100%;object-fit:contain}
+.hero-institution-image:focus-visible{outline:3px solid var(--saffron);outline-offset:4px}
+@media(max-width:760px){.hero-institution-image{width:min(100%,310px)}}
+.home-gallery-slideshow{position:relative;width:min(100%,900px);margin:0 auto;overflow:hidden;border:1px solid var(--line);border-radius:14px;background:#20130f;box-shadow:0 14px 38px #7b4d2314}
+.home-gallery-slide{width:100%;height:min(58vw,520px);min-height:280px;animation:gallery-fade .55s ease}
+.home-gallery-slide button{display:block;width:100%;height:100%;padding:0;border:0;background:#20130f}
+.home-gallery-slide img{display:block;width:100%;height:100%;object-fit:contain}
+.home-gallery-slide-caption{position:absolute;inset:auto 0 0;padding:54px 70px 18px;color:#fff;font-weight:800;text-align:center;background:linear-gradient(transparent,#20130fe6);pointer-events:none}
+.home-gallery-arrow{position:absolute;top:50%;z-index:2;width:46px;height:46px;display:grid;place-items:center;transform:translateY(-50%);border:1px solid #ffffff55;border-radius:50%;background:#20130fb8;color:#fff;box-shadow:0 8px 24px #0004}
+.home-gallery-arrow.previous{left:14px}.home-gallery-arrow.next{right:14px}
+.home-gallery-arrow:focus-visible,.home-gallery-dots button:focus-visible{outline:3px solid var(--saffron);outline-offset:3px}
+.home-gallery-dots{position:absolute;z-index:3;left:50%;bottom:12px;display:flex;gap:7px;transform:translateX(-50%)}
+.home-gallery-dots button{width:9px;height:9px;padding:0;border:1px solid #fff;border-radius:50%;background:#ffffff55}
+.home-gallery-dots button.active{width:24px;border-radius:999px;background:#fff}
+@keyframes gallery-fade{from{opacity:.25}to{opacity:1}}
+@media(max-width:760px){
+  .brand-logo{width:42px;height:42px}
+  .nav-wrap{gap:8px}
+  .brand{gap:8px;flex:1 1 auto;align-items:center}
+  .brand>div{min-width:0}
+  .brand strong,.brand span{max-width:160px;white-space:normal}
+  .menu-button,.language-button{flex:none}
+  .home-gallery-slide{height:64vw;min-height:220px}
+  .home-gallery-arrow{width:40px;height:40px}
+  .home-gallery-arrow.previous{left:8px}.home-gallery-arrow.next{right:8px}
+  .home-gallery-slide-caption{padding:42px 54px 14px;font-size:14px}
 }
-
-function useInstitutionLogo() {
-  const [logoUrl, setLogoUrl] = useState('')
-
-  useEffect(() => {
-    if (!supabase) return
-
-    let active = true
-    const loadLogo = async () => {
-      const { data, error } = await supabase
-        .from('site_settings')
-        .select('value,updated_at')
-        .eq('key', 'logo')
-        .maybeSingle()
-
-      if (!active) return
-      if (error) {
-        console.error('Unable to load the institution logo:', error.message)
-        return
-      }
-
-      if (!data) {
-        setLogoUrl('')
-        return
-      }
-
-      const setting = data.value
-      if (setting?.bucket !== LOGO_BUCKET || typeof setting.path !== 'string' || !setting.path) {
-        console.error('The institution logo setting has an invalid storage path.')
-        setLogoUrl('')
-        return
-      }
-
-      const { data: publicData } = supabase.storage
-        .from(LOGO_BUCKET)
-        .getPublicUrl(setting.path)
-      const url = new URL(publicData.publicUrl)
-      url.searchParams.set('v', data.updated_at || setting.version || '')
-      setLogoUrl(url.toString())
-    }
-
-    loadLogo()
-    const refreshTimer = window.setInterval(loadLogo, 30000)
-    const refreshOnFocus = () => {
-      if (document.visibilityState === 'visible') loadLogo()
-    }
-    window.addEventListener('focus', refreshOnFocus)
-
-    return () => {
-      active = false
-      window.clearInterval(refreshTimer)
-      window.removeEventListener('focus', refreshOnFocus)
-    }
-  }, [])
-
-  return logoUrl
+@media(max-width:380px){
+  .brand strong{max-width:190px}
+  .brand span{max-width:190px}
+  .language-button{padding:7px 8px}
+  .home-gallery-slide{min-height:200px}
 }
-
-function Layout({ children, lang, setLang }) {
-  const logoUrl = useContext(InstitutionLogoContext)
-  const [open, setOpen] = useState(false)
-  const location = useLocation()
-  const t = content[lang]
-  useEffect(() => setOpen(false), [location.pathname])
-
-  return (
-    <div className="site-shell">
-      <header className="topbar">
-        <div className="announcement">
-          <CalendarDays size={16} />
-          <span>{lang === 'mr' ? 'प्रवेश चौकशीसाठी आमच्याशी संपर्क करा' : 'Contact us for admission enquiries'}</span>
-        </div>
-        <div className="container nav-wrap">
-          <NavLink to="/" className="brand" onClick={() => setOpen(false)}>
-            {logoUrl && <img className="brand-logo" src={logoUrl} alt="" />}
-            <div>
-              <strong>{lang === 'mr' ? 'श्री संत रमतेराम महाराज' : 'Shri Sant Ramteram Maharaj'}</strong>
-              <span>{lang === 'mr' ? 'आध्यात्मिक वारकरी शिक्षण संस्था' : 'Adhyatmik Warkari Shikshan Sanstha'}</span>
-            </div>
-          </NavLink>
-          <button className="menu-button" onClick={() => setOpen(!open)} aria-label="Toggle menu">
-            {open ? <X /> : <Menu />}
-          </button>
-          <nav className={open ? 'nav-links open' : 'nav-links'}>
-            {t.nav.map((label, i) => (
-              <NavLink key={t.links[i]} to={t.links[i]} className={({ isActive }) => isActive ? 'active' : ''}>
-                {label}
-              </NavLink>
-            ))}
-          </nav>
-          <button className="language-button" onClick={() => setLang(lang === 'mr' ? 'en' : 'mr')}>
-            <Languages size={17} /> {lang === 'mr' ? 'EN' : 'मराठी'}
-          </button>
-        </div>
-      </header>
-      <main>{children}</main>
-      <Footer lang={lang} logoUrl={logoUrl} />
-      <a className="whatsapp-float" href={`https://wa.me/91${PHONE}?text=${encodeURIComponent(lang === 'mr' ? 'नमस्कार, प्रवेश चौकशीसाठी संपर्क करतो आहे.' : 'Hello, I would like admission information.')}`} target="_blank" rel="noreferrer" aria-label="WhatsApp">
-        <Phone size={22} /> <span>WhatsApp</span>
-      </a>
-    </div>
-  )
-}
-
-function Footer({ lang, logoUrl }) {
-  const t = content[lang]
-  const [links,setLinks]=useState([])
-  useEffect(()=>{
-    if(!supabase)return
-    supabase.from('social_links').select('platform,url').eq('is_published',true).then(({data})=>setLinks(data||[]))
-  },[])
-  return (
-    <footer>
-      <div className="container footer-grid">
-        <div>
-          <div className="footer-brand">{logoUrl && <img className="brand-logo" src={logoUrl} alt="" />}<strong>{t.institute}</strong></div>
-          <p>{ADDRESS}</p>
-        </div>
-        <div><h3>{lang === 'mr' ? 'महत्वाचे दुवे' : 'Quick links'}</h3>{t.nav.slice(1, 5).map((n, i) => <NavLink key={n} to={t.links[i + 1]}>{n}</NavLink>)}{[['/students',lang==='mr'?'विद्यार्थी':'Students'],['/events',lang==='mr'?'कार्यक्रम':'Events'],['/videos',lang==='mr'?'व्हिडिओ':'Videos'],['/notices',lang==='mr'?'सूचना':'Notices']].map(([to,label])=><NavLink key={to} to={to}>{label}</NavLink>)}</div>
-        <div><h3>{lang === 'mr' ? 'संपर्क' : 'Contact'}</h3><a href={`tel:+91${PHONE}`}><Phone size={16} /> +91 {PHONE}</a><a href="mailto:"><Mail size={16} /> {lang === 'mr' ? 'ईमेल अद्याप उपलब्ध नाही' : 'Email not yet provided'}</a></div>
-        <div><h3>{lang==='mr'?'सोशल मीडिया':'Social media'}</h3>{links.map(link=><a key={link.platform} href={link.url} target="_blank" rel="noreferrer">{link.platform}</a>)}</div>
-      </div>
-      <div className="footer-bottom"><span>© {new Date().getFullYear()} {t.institute}</span><span><ShieldCheck size={15} /> {lang === 'mr' ? 'संरक्षित संकेतस्थळ' : 'Secure website'}</span></div>
-    </footer>
-  )
-}
-
-function PageHero({ eyebrow, title, subtitle }) {
-  return <section className="page-hero"><div className="container"><span className="eyebrow">{eyebrow}</span><h1>{title}</h1>{subtitle && <p>{subtitle}</p>}</div></section>
-}
-
-const galleryCategories = [
-  { value: 'गुरुकुल', mr: 'गुरुकुल', en: 'Gurukul' },
-  { value: 'विद्यार्थी', mr: 'विद्यार्थी', en: 'Students' },
-  { value: 'कीर्तन व भजन', mr: 'कीर्तन व भजन', en: 'Keertan and Bhajan' },
-  { value: 'सांस्कृतिक कार्यक्रम', mr: 'सांस्कृतिक कार्यक्रम', en: 'Cultural programs' },
-  { value: 'सण आणि उत्सव', mr: 'सण आणि उत्सव', en: 'Festivals' },
-  { value: 'इतर उपक्रम', mr: 'इतर उपक्रम', en: 'Other activities' },
-]
-
-function getYouTubeId(value) {
-  try {
-    const url = new URL(value)
-    const host = url.hostname.replace(/^www\./, '').toLowerCase()
-    if (host === 'youtu.be') return url.pathname.split('/').filter(Boolean)[0] || ''
-    if (!['youtube.com', 'm.youtube.com', 'youtube-nocookie.com'].includes(host)) return ''
-    return url.searchParams.get('v') || url.pathname.match(/^\/(?:shorts|embed|live)\/([^/]+)/)?.[1] || ''
-  } catch {
-    return ''
-  }
-}
-
-function getVideoEmbedUrl(video) {
-  try {
-    const url = new URL(video.url)
-    if (!['https:', 'http:'].includes(url.protocol)) return ''
-    const host = url.hostname.replace(/^www\./, '').toLowerCase()
-    const platform = String(video.platform || '').toLowerCase()
-
-    if (['youtube', 'youtube_shorts'].includes(platform) || ['youtube.com', 'm.youtube.com', 'youtu.be', 'youtube-nocookie.com'].includes(host)) {
-      const id = getYouTubeId(url.href)
-      return id ? `https://www.youtube-nocookie.com/embed/${encodeURIComponent(id)}?autoplay=0&rel=0` : ''
-    }
-
-    if (['instagram.com', 'm.instagram.com'].includes(host)) {
-      const post = url.pathname.match(/^\/(p|reel|tv)\/([^/]+)/)
-      return post ? `https://www.instagram.com/${post[1]}/${encodeURIComponent(post[2])}/embed/` : ''
-    }
-
-    if (['facebook.com', 'm.facebook.com', 'fb.watch'].includes(host)) {
-      return `https://www.facebook.com/plugins/video.php?href=${encodeURIComponent(url.href)}&show_text=false&autoplay=false`
-    }
-  } catch {
-    return ''
-  }
-  return ''
-}
-
-function getVideoThumbnail(video) {
-  if (video.thumbnail_url) return video.thumbnail_url
-  const id = getYouTubeId(video.url)
-  return id ? `https://img.youtube.com/vi/${encodeURIComponent(id)}/hqdefault.jpg` : ''
-}
-
-function FloatingVideoWidget({ videos, socialLinks, lang, activeVideo, setActiveVideo }) {
-  const [open, setOpen] = useState(false)
-  const mr = lang === 'mr'
-
-  const selectVideo = video => {
-    setActiveVideo(video)
-    setOpen(false)
-  }
-
-  return (
-    <>
-      <div className="video-widget">
-        {open && (
-          <section className="video-widget-panel" aria-label={mr ? 'व्हिडिओ आणि सोशल मीडिया' : 'Videos and social media'}>
-            <div className="video-widget-heading">
-              <strong>{mr ? 'आमचे व्हिडिओ' : 'Our videos'}</strong>
-              <button type="button" className="video-widget-close" onClick={() => setOpen(false)} aria-label={mr ? 'बंद करा' : 'Close'}>
-                <X size={18} />
-              </button>
-            </div>
-            {videos.length ? (
-              <div className="video-widget-list">
-                {videos.slice(0, 8).map(video => (
-                  <button type="button" className="video-widget-item" key={video.id} onClick={() => selectVideo(video)}>
-                    <Play size={16} />
-                    <span><strong>{video.title || (mr ? 'संस्थेचा व्हिडिओ' : 'Institution video')}</strong><small>{video.platform}</small></span>
-                  </button>
-                ))}
-              </div>
-            ) : <p className="video-widget-empty">{mr ? 'प्रकाशित व्हिडिओ उपलब्ध नाहीत.' : 'No published videos yet.'}</p>}
-            {socialLinks.length > 0 && (
-              <div className="video-widget-socials">
-                {socialLinks.map(link => (
-                  <a key={`${link.platform}-${link.url}`} href={link.url} target="_blank" rel="noreferrer">
-                    {link.platform}
-                  </a>
-                ))}
-              </div>
-            )}
-          </section>
-        )}
-        <button type="button" className="video-widget-toggle" onClick={() => setOpen(value => !value)} aria-expanded={open}>
-          {open ? <X size={20} /> : <Play size={20} />}
-          <span>{mr ? 'व्हिडिओ' : 'Videos'}</span>
-        </button>
-      </div>
-      {activeVideo && (
-        <div className="video-player-overlay" role="dialog" aria-modal="true" aria-label={activeVideo.title || (mr ? 'व्हिडिओ प्लेयर' : 'Video player')}>
-          <div className="video-player-dialog">
-            <div className="video-player-heading">
-              <strong>{activeVideo.title || (mr ? 'संस्थेचा व्हिडिओ' : 'Institution video')}</strong>
-              <button type="button" className="video-widget-close" onClick={() => setActiveVideo(null)} aria-label={mr ? 'बंद करा' : 'Close'}>
-                <X size={20} />
-              </button>
-            </div>
-            {getVideoEmbedUrl(activeVideo) ? (
-              <iframe
-                src={getVideoEmbedUrl(activeVideo)}
-                title={activeVideo.title || 'Institution video'}
-                loading="lazy"
-                allow="encrypted-media; picture-in-picture"
-                allowFullScreen
-                referrerPolicy="strict-origin-when-cross-origin"
-              />
-            ) : (
-              <div className="video-external-link">
-                <p>{mr ? 'हा व्हिडिओ बाह्य संकेतस्थळावर पाहा.' : 'Open this video on its original platform.'}</p>
-                <a className="btn primary" href={activeVideo.url} target="_blank" rel="noreferrer">
-                  <Play size={17} /> {mr ? 'व्हिडिओ उघडा' : 'Open video'}
-                </a>
-              </div>
-            )}
-          </div>
-        </div>
-      )}
-    </>
-  )
-}
-
-function Home({ lang }) {
-  const logoUrl = useContext(InstitutionLogoContext)
-  const mr = lang === 'mr'
-  const [homeData, setHomeData] = useState({ gallery: [], courses: [], facilities: [], teachers: [], students: [], events: [], videos: [], socialLinks: [] })
-  const [homeLoading, setHomeLoading] = useState(Boolean(supabase))
-  const [homeError, setHomeError] = useState('')
-  const [selectedCategory, setSelectedCategory] = useState('')
-  const [selectedPhoto, setSelectedPhoto] = useState(null)
-  const [activeVideo, setActiveVideo] = useState(null)
-  const [slideIndex, setSlideIndex] = useState(0)
-  const [failedPhotoIds, setFailedPhotoIds] = useState(() => new Set())
-
-  useEffect(() => {
-    if (!supabase) return
-    let active = true
-    const loadHomeData = async () => {
-      const results = await Promise.all([
-        supabase.from('gallery').select('id,title,category,image_url,created_at').eq('is_published', true).order('created_at', { ascending: false }).limit(24),
-        supabase.from('courses').select('id,title_marathi,title_english,description_marathi,description_english,display_order').eq('is_published', true).order('display_order', { ascending: true }).limit(8),
-        supabase.from('facilities').select('id,title_marathi,title_english,description_marathi,description_english,display_order').eq('is_published', true).order('display_order', { ascending: true }).limit(6),
-        supabase.from('teachers').select('id,name,designation,subject,photograph_url,created_at').eq('is_published', true).order('created_at', { ascending: false }).limit(4),
-        supabase.from('students').select('id,name,category,description,photograph_url,created_at').eq('is_published', true).order('created_at', { ascending: false }).limit(4),
-        supabase.from('events').select('id,title,event_date,description,image_url,created_at').eq('is_published', true).order('event_date', { ascending: false }).limit(3),
-        supabase.from('videos').select('id,title,url,platform,category,thumbnail_url,created_at').eq('is_published', true).order('created_at', { ascending: false }).limit(8),
-        supabase.from('social_links').select('platform,url').eq('is_published', true).order('platform'),
-      ])
-      if (!active) return
-      const errors = results.filter(result => result.error).map(result => result.error.message)
-      setHomeError(errors.join(' '))
-      setHomeData({
-        gallery: results[0].data || [],
-        courses: results[1].data || [],
-        facilities: results[2].data || [],
-        teachers: results[3].data || [],
-        students: results[4].data || [],
-        events: results[5].data || [],
-        videos: results[6].data || [],
-        socialLinks: results[7].data || [],
-      })
-      setHomeLoading(false)
-    }
-    loadHomeData()
-    const refreshTimer = window.setInterval(loadHomeData, 60000)
-    let channel = null
-    if (typeof supabase.channel === 'function') {
-      channel = supabase
-        .channel('homepage-gallery-live')
-        .on('postgres_changes', { event: '*', schema: 'public', table: 'gallery' }, loadHomeData)
-        .subscribe()
-    }
-    return () => {
-      active = false
-      window.clearInterval(refreshTimer)
-      if (channel) supabase.removeChannel(channel)
-    }
-  }, [])
-
-  useEffect(() => {
-    if (!selectedPhoto && !activeVideo) return
-    const closeOnEscape = event => {
-      if (event.key === 'Escape') {
-        setSelectedPhoto(null)
-        setActiveVideo(null)
-      }
-    }
-    window.addEventListener('keydown', closeOnEscape)
-    return () => window.removeEventListener('keydown', closeOnEscape)
-  }, [selectedPhoto, activeVideo])
-
-  const highlights = mr
-    ? [['१२ वी पर्यंत शालेय शिक्षण', '4th से 12th standard'], ['आध्यात्मिक अभ्यास', 'गीता, ज्ञानेश्वरी, गाथा आणि संत वाङ्मय'], ['वारकरी कला', 'कीर्तन, भजन, गायन आणि हार्मोनियम']]
-    : [['School education', 'Standards 4 to 12'], ['Spiritual studies', 'Gita, Dnyaneshwari, Gatha and saint literature'], ['Warkari arts', 'Keertan, bhajan, singing and harmonium']]
-  const visiblePhotos = homeData.gallery
-    .filter(photo => !selectedCategory || photo.category === selectedCategory)
-    .filter(photo => photo.image_url && !failedPhotoIds.has(photo.id))
-  const currentSlide = visiblePhotos.length ? visiblePhotos[slideIndex % visiblePhotos.length] : null
-
-  useEffect(() => {
-    if (!visiblePhotos.length) {
-      setSlideIndex(0)
-      return
-    }
-    setSlideIndex(index => index % visiblePhotos.length)
-  }, [visiblePhotos.length, selectedCategory])
-
-  useEffect(() => {
-    if (visiblePhotos.length < 2) return
-    const timer = window.setInterval(() => {
-      setSlideIndex(index => (index + 1) % visiblePhotos.length)
-    }, 4500)
-    return () => window.clearInterval(timer)
-  }, [visiblePhotos.length])
-  const courseTitle = course => mr ? course.title_marathi || course.title_english : course.title_english || course.title_marathi
-  const courseDescription = course => mr ? course.description_marathi || course.description_english : course.description_english || course.description_marathi
-  const facilityTitle = facility => mr ? facility.title_marathi || facility.title_english : facility.title_english || facility.title_marathi
-  const facilityDescription = facility => mr ? facility.description_marathi || facility.description_english : facility.description_english || facility.description_marathi
-
-  return <>
-    <section className="hero-section">
-      <div className="hero-pattern" />
-      <div className="container hero-grid">
-        <div className="hero-copy">
-          <span className="eyebrow">{mr ? 'कडोळी • हिंगोली • महाराष्ट्र' : 'Kadoli • Hingoli • Maharashtra'}</span>
-          <h1>{mr ? <>वारकरी संस्कृतीतून<br/><em>सुजाण भविष्य</em></> : <>A thoughtful future<br/><em>rooted in Warkari tradition</em></>}</h1>
-          <p>{content[lang].slogan}</p>
-          <div className="hero-actions"><NavLink className="btn primary" to="/admission">{content[lang].admission}<ChevronRight size={18}/></NavLink><NavLink className="btn outline" to="/education">{content[lang].explore}</NavLink></div>
-        </div>
-        {logoUrl && (
-          <div className="hero-visual">
-            <button
-              type="button"
-              className="hero-institution-image"
-              onClick={() => setSelectedPhoto({ image_url: logoUrl })}
-              aria-label={mr ? 'संस्थेचा लोगो मोठा करून पाहा' : 'View the institution logo larger'}
-            >
-              <img src={logoUrl} alt={content[lang].institute} fetchPriority="high" />
-            </button>
-          </div>
-        )}
-      </div>
-    </section>
-
-    <section className="section home-intro">
-      <div className="container home-intro-inner">
-        <span className="eyebrow">{mr ? 'आमची ओळख' : 'Who we are'}</span>
-        <h2>{content[lang].institute}</h2>
-        <p>{content[lang].intro}</p>
-        <NavLink className="text-link" to="/about">{mr ? 'संस्थेबद्दल अधिक जाणून घ्या' : 'Learn more about the institution'} <ChevronRight size={16}/></NavLink>
-      </div>
-    </section>
-
-    <section className="section home-gallery-section">
-      <div className="container">
-        <div className="section-heading-row">
-          <div className="section-heading"><span className="eyebrow">{mr ? 'गुरुकुलाचे क्षण' : 'Life at the Gurukul'}</span><h2>{mr ? 'आमची छायाचित्रे' : 'Gurukul photo gallery'}</h2></div>
-          <NavLink className="btn outline" to="/gallery">{mr ? 'सर्व छायाचित्रे पाहा' : 'View all photos'} <ChevronRight size={17}/></NavLink>
-        </div>
-        <div className="gallery-filters" role="group" aria-label={mr ? 'छायाचित्र प्रवर्ग निवडा' : 'Filter photos by category'}>
-          <button type="button" className={!selectedCategory ? 'filter-chip active' : 'filter-chip'} aria-pressed={!selectedCategory} onClick={() => setSelectedCategory('')}>{mr ? 'सर्व' : 'All'}</button>
-          {galleryCategories.map(category => (
-            <button type="button" className={selectedCategory === category.value ? 'filter-chip active' : 'filter-chip'} aria-pressed={selectedCategory === category.value} key={category.value} onClick={() => setSelectedCategory(category.value)}>
-              {mr ? category.mr : category.en}
-            </button>
-          ))}
-        </div>
-        {currentSlide ? (
-          <div className="home-gallery-slideshow" role="region" aria-roledescription="carousel" aria-label={mr ? 'प्रकाशित संस्थेच्या छायाचित्रांची स्लाइडशो' : 'Published institution photo slideshow'}>
-            <div className="home-gallery-slide" key={currentSlide.id}>
-              <button type="button" onClick={() => setSelectedPhoto(currentSlide)} aria-label={currentSlide.title || currentSlide.category || (mr ? 'छायाचित्र मोठे करून पाहा' : 'View photo larger')}>
-                <img
-                  src={currentSlide.image_url}
-                  alt={currentSlide.title || currentSlide.category || content[lang].institute}
-                  onError={() => setFailedPhotoIds(ids => new Set([...ids, currentSlide.id]))}
-                />
-              </button>
-              {(currentSlide.title || currentSlide.category) && (
-                <div className="home-gallery-slide-caption">
-                  {currentSlide.title || currentSlide.category}
-                </div>
-              )}
-            </div>
-            {visiblePhotos.length > 1 && (
-              <>
-                <button type="button" className="home-gallery-arrow previous" onClick={() => setSlideIndex(index => (index - 1 + visiblePhotos.length) % visiblePhotos.length)} aria-label={mr ? 'मागील छायाचित्र' : 'Previous photo'}>
-                  <ChevronLeft size={24}/>
-                </button>
-                <button type="button" className="home-gallery-arrow next" onClick={() => setSlideIndex(index => (index + 1) % visiblePhotos.length)} aria-label={mr ? 'पुढील छायाचित्र' : 'Next photo'}>
-                  <ChevronRight size={24}/>
-                </button>
-                <div className="home-gallery-dots" role="tablist" aria-label={mr ? 'छायाचित्र निवडा' : 'Choose photo'}>
-                  {visiblePhotos.map((photo, index) => (
-                    <button
-                      type="button"
-                      key={photo.id}
-                      className={index === slideIndex % visiblePhotos.length ? 'active' : ''}
-                      onClick={() => setSlideIndex(index)}
-                      aria-label={`${mr ? 'छायाचित्र' : 'Photo'} ${index + 1}`}
-                      aria-selected={index === slideIndex % visiblePhotos.length}
-                      role="tab"
-                    />
-                  ))}
-                </div>
-              </>
-            )}
-          </div>
-        ) : (
-          <div className="home-empty-state">
-            <GalleryHorizontal size={34}/>
-            <p>{homeLoading ? (mr ? 'छायाचित्रे लोड होत आहेत…' : 'Loading photos…') : selectedCategory ? (mr ? 'या प्रवर्गात प्रकाशित छायाचित्रे उपलब्ध नाहीत.' : 'No published photos in this category yet.') : (mr ? 'प्रकाशित छायाचित्रे लवकरच येथे दिसतील.' : 'Published photos will appear here once added by the institution.')}</p>
-          </div>
-        )}
-        {homeError && <p className="home-data-error" role="status">{mr ? 'काही माहिती लोड झाली नाही:' : 'Some homepage information failed to load:'} {homeError}</p>}
-      </div>
-    </section>
-
-    <section className="section">
-      <div className="container">
-        <div className="section-heading centered"><span className="eyebrow">{mr ? 'शिक्षणातील वैशिष्ट्ये' : 'Educational highlights'}</span><h2>{mr ? 'ज्ञान, संस्कार आणि कला' : 'Knowledge, values and arts'}</h2></div>
-        <div className="highlight-grid">{highlights.map((h, i) => <article className="highlight-card" key={h[0]}><div className="icon-box">{i===0?<BookOpen/>:i===1?<Landmark/>:<HeartHandshake/>}</div><h3>{h[0]}</h3><p>{h[1]}</p></article>)}</div>
-      </div>
-    </section>
-    <section className="section cream"><div className="container split-section"><div><span className="eyebrow">{mr ? 'गुरुकुल जीवन' : 'Gurukul life'}</span><h2>{mr ? 'गुरुकुलातील उपक्रम आणि सुविधा' : 'Gurukul activities and facilities'}</h2><p>{mr ? 'संस्थेने सार्वजनिक म्हणून प्रकाशित केलेल्या सुविधांची माहिती येथे पाहा.' : 'Explore facilities the institution has approved for public display.'}</p><NavLink className="text-link" to="/facilities">{mr ? 'सर्व सुविधा पाहा' : 'View all facilities'} <ChevronRight size={16}/></NavLink></div><div className="feature-list">{homeData.facilities.length ? homeData.facilities.map(facility => <div key={facility.id}><ShieldCheck size={18}/><span><strong>{facilityTitle(facility)}</strong>{facilityDescription(facility) && <small>{facilityDescription(facility)}</small>}</span></div>) : <p className="home-section-note">{homeLoading ? (mr ? 'सुविधा लोड होत आहेत…' : 'Loading facilities…') : (mr ? 'प्रकाशित सुविधांची माहिती उपलब्ध नाही.' : 'No published facilities yet.')}</p>}</div></div></section>
-
-    <section className="section cream">
-      <div className="container">
-        <div className="section-heading-row"><div className="section-heading"><span className="eyebrow">{mr ? 'अभ्यासक्रम' : 'Learning'}</span><h2>{mr ? 'कार्यक्रम आणि अभ्यासक्रम' : 'Programs and courses'}</h2></div><NavLink className="text-link" to="/education">{mr ? 'सर्व अभ्यासक्रम' : 'All programs'} <ChevronRight size={16}/></NavLink></div>
-        {homeData.courses.length ? (
-          <div className="home-course-grid">{homeData.courses.map((course, index) => (
-            <article key={course.id}><span>{String(index + 1).padStart(2, '0')}</span><h3>{courseTitle(course)}</h3>{courseDescription(course) && <p>{courseDescription(course)}</p>}</article>
-          ))}</div>
-        ) : <p className="home-section-note">{homeLoading ? (mr ? 'अभ्यासक्रम लोड होत आहेत…' : 'Loading courses…') : (mr ? 'अभ्यासक्रमाची माहिती लवकरच उपलब्ध होईल.' : 'Published course information will appear here.')}</p>}
-      </div>
-    </section>
-
-    <section className="section">
-      <div className="container">
-        <div className="home-profile-sections">
-          <div>
-            <div className="section-heading-row"><div className="section-heading"><span className="eyebrow">{mr ? 'मार्गदर्शक' : 'Our guides'}</span><h2>{mr ? 'शिक्षक' : 'Teachers'}</h2></div><NavLink className="text-link" to="/teachers">{mr ? 'सर्व शिक्षक' : 'All teachers'} <ChevronRight size={16}/></NavLink></div>
-            {homeData.teachers.length ? <div className="home-people-grid">{homeData.teachers.slice(0, 3).map(teacher => (
-              <article className="home-person-card" key={teacher.id}>{teacher.photograph_url && <img src={teacher.photograph_url} alt={teacher.name} loading="lazy"/>}<h3>{teacher.name}</h3>{teacher.designation && <p>{teacher.designation}</p>}{teacher.subject && <small>{teacher.subject}</small>}</article>
-            ))}</div> : <p className="home-section-note">{homeLoading ? (mr ? 'शिक्षकांची माहिती लोड होत आहे…' : 'Loading teachers…') : (mr ? 'प्रकाशित शिक्षकांची माहिती उपलब्ध नाही.' : 'No published teacher profiles yet.')}</p>}
-          </div>
-          <div>
-            <div className="section-heading-row"><div className="section-heading"><span className="eyebrow">{mr ? 'विद्यार्थी जीवन' : 'Student life'}</span><h2>{mr ? 'विद्यार्थी' : 'Students'}</h2></div><NavLink className="text-link" to="/students">{mr ? 'सर्व विद्यार्थी' : 'All students'} <ChevronRight size={16}/></NavLink></div>
-            {homeData.students.length ? <div className="home-people-grid">{homeData.students.slice(0, 3).map(student => (
-              <article className="home-person-card" key={student.id}>{student.photograph_url && <img src={student.photograph_url} alt={student.name} loading="lazy"/>}<h3>{student.name}</h3>{student.category && <small>{student.category}</small>}{student.description && <p>{student.description}</p>}</article>
-            ))}</div> : <p className="home-section-note">{homeLoading ? (mr ? 'विद्यार्थ्यांची माहिती लोड होत आहे…' : 'Loading students…') : (mr ? 'प्रकाशित विद्यार्थ्यांची माहिती उपलब्ध नाही.' : 'No published student profiles yet.')}</p>}
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <section className="section cream">
-      <div className="container">
-        <div className="section-heading-row"><div className="section-heading"><span className="eyebrow">{mr ? 'संस्थेतील उपक्रम' : 'Around the institution'}</span><h2>{mr ? 'अलीकडील कार्यक्रम' : 'Recent events and activities'}</h2></div><NavLink className="text-link" to="/events">{mr ? 'सर्व कार्यक्रम' : 'All events'} <ChevronRight size={16}/></NavLink></div>
-        {homeData.events.length ? (
-          <div className="home-event-grid">{homeData.events.map(event => (
-            <article className="home-event-card" key={event.id}>{event.image_url && <img src={event.image_url} alt={event.title} loading="lazy"/>}<div><small>{event.event_date}</small><h3>{event.title}</h3>{event.description && <p>{event.description}</p>}</div></article>
-          ))}</div>
-        ) : <p className="home-section-note">{homeLoading ? (mr ? 'कार्यक्रम लोड होत आहेत…' : 'Loading events…') : (mr ? 'प्रकाशित कार्यक्रम उपलब्ध नाहीत.' : 'No published events yet.')}</p>}
-      </div>
-    </section>
-
-    <section className="section">
-      <div className="container">
-        <div className="section-heading-row"><div className="section-heading"><span className="eyebrow">{mr ? 'आमचे व्हिडिओ' : 'Our videos'}</span><h2>{mr ? 'व्हिडिओ आणि सोशल मीडिया' : 'Latest videos and social media'}</h2></div><NavLink className="text-link" to="/videos">{mr ? 'सर्व व्हिडिओ' : 'All videos'} <ChevronRight size={16}/></NavLink></div>
-        {homeData.videos.length ? (
-          <div className="home-video-grid">{homeData.videos.slice(0, 3).map(video => (
-            <button type="button" className="home-video-card" key={video.id} onClick={() => setActiveVideo(video)}>
-              {getVideoThumbnail(video) ? <img src={getVideoThumbnail(video)} alt="" loading="lazy"/> : <span className="home-video-placeholder"><Play size={28}/></span>}
-              <span className="home-video-caption"><small>{video.platform}</small><strong>{video.title || (mr ? 'संस्थेचा व्हिडिओ' : 'Institution video')}</strong><span><Play size={15}/>{mr ? 'पाहा' : 'Watch'}</span></span>
-            </button>
-          ))}</div>
-        ) : <p className="home-section-note">{homeLoading ? (mr ? 'व्हिडिओ लोड होत आहेत…' : 'Loading videos…') : (mr ? 'प्रकाशित व्हिडिओ उपलब्ध नाहीत.' : 'No published videos yet.')}</p>}
-        {homeData.socialLinks.length > 0 && <div className="home-social-links"><strong>{mr ? 'आम्हाला येथे भेटा' : 'Find us on'}</strong>{homeData.socialLinks.map(link => <a key={`${link.platform}-${link.url}`} href={link.url} target="_blank" rel="noreferrer">{link.platform}</a>)}</div>}
-      </div>
-    </section>
-
-    <section className="section home-contact-section">
-      <div className="container home-contact">
-        <div><span className="eyebrow">{mr ? 'संपर्क आणि ठिकाण' : 'Contact and location'}</span><h2>{mr ? 'आम्हाला भेट द्या किंवा संपर्क करा' : 'Visit us or get in touch'}</h2><p><MapPin size={19}/>{ADDRESS}</p><p><Phone size={19}/><a href={`tel:+91${PHONE}`}>+91 {PHONE}</a></p></div>
-        <div className="home-contact-actions"><a className="btn primary" href={`tel:+91${PHONE}`}><Phone size={17}/>{mr ? 'आता कॉल करा' : 'Call now'}</a><NavLink className="btn outline" to="/contact">{mr ? 'संपर्क माहिती' : 'Contact details'} <ChevronRight size={17}/></NavLink><a className="text-link" href="https://www.google.com/maps/search/?api=1&query=%E0%A4%B6%E0%A5%8D%E0%A4%B0%E0%A5%80%20%E0%A4%95%E0%A5%8D%E0%A4%B7%E0%A5%87%E0%A4%A4%E0%A5%8D%E0%A4%B0%20%E0%A4%95%E0%A4%BE%E0%A4%A1%E0%A5%8B%E0%A4%B3%E0%A5%80%20%E0%A4%B8%E0%A5%87%E0%A4%A8%E0%A4%97%E0%A4%BE%E0%A4%B5%20%E0%A4%B9%E0%A4%E0%A4%BF%E0%A4%82%E0%A4%97%E0%A5%8B%E0%A4%B2%E0%A5%80" target="_blank" rel="noreferrer">{mr ? 'Google Maps मध्ये पाहा' : 'View on Google Maps'} <ChevronRight size={16}/></a></div>
-      </div>
-    </section>
-
-    {selectedPhoto && <div className="image-lightbox" role="dialog" aria-modal="true" aria-label={selectedPhoto.title || (mr ? 'छायाचित्र पूर्वावलोकन' : 'Photo preview')}><button type="button" className="media-modal-close" onClick={() => setSelectedPhoto(null)} aria-label={mr ? 'बंद करा' : 'Close'}><X size={24}/></button><img src={selectedPhoto.image_url} alt={selectedPhoto.title || selectedPhoto.category || content[lang].institute}/>{(selectedPhoto.title || selectedPhoto.category) && <p>{selectedPhoto.title || selectedPhoto.category}</p>}</div>}
-    <FloatingVideoWidget videos={homeData.videos} socialLinks={homeData.socialLinks} lang={lang} activeVideo={activeVideo} setActiveVideo={setActiveVideo}/>
-  </>
-}
-
-function About({ lang }) {
-  const mr=lang==='mr'
-  return <><PageHero eyebrow={mr?'संस्थेची ओळख':'About the institution'} title={mr?'परंपरेशी नाते, शिक्षणाकडे प्रगती':'Tradition with a path to progress'} subtitle={mr?'श्री क्षेत्र कडोळी, ता. सेनगाव, जि. हिंगोली, महाराष्ट्र':'Kadoli, Sengao Taluka, Hingoli District, Maharashtra'} />
-  <section className="section"><div className="container prose"><h2>{mr?'संस्थेची ओळख':'Institution overview'}</h2><p>{content[lang].intro}</p><div className="info-grid"><article><Landmark/><h3>{mr?'वारकरी संप्रदाय':'Warkari tradition'}</h3><p>{mr?'भक्ती, साधना, सेवा आणि अध्यात्मावर आधारित मूल्यशिक्षण.':'Education based on devotion, practice, service and spiritual values.'}</p></article><article><Users/><h3>{mr?'सर्वांगीण विकास':'Holistic development'}</h3><p>{mr?'शालेय शिक्षणासोबत सांस्कृतिक आणि आध्यात्मिक उपक्रम.':'School education together with cultural and spiritual activities.'}</p></article><article><ShieldCheck/><h3>{mr?'विश्वासार्ह माहिती':'Verified information'}</h3><p>{mr?'संस्थापक व संस्थेने प्रमाणित केलेली माहितीच प्रकाशित करा.':'Only information verified by the institution and founder will be published.'}</p></article></div></div></section></>
-}
-
-const coursesMr=['श्रीमद्भगवद्गीता','कीर्तन','प्रवचन','हार्मोनियम','गायन','तबला','ज्ञानेश्वरी','गाथा','विचारसागर','वारकरी भजन','चाली','रामायण','भागवत','संत वाङ्मय']
-const coursesEn=['Bhagavad Gita','Keertan','Pravachan','Harmonium','Vocal music','Tabla','Dnyaneshwari','Gatha','Vicharasagar','Warkari bhajan','Abhang and chaali','Ramayana','Bhagavata','Saint literature']
-function Education({ lang }) {
-  const mr=lang==='mr', courses=mr?coursesMr:coursesEn
-  return <><PageHero eyebrow={mr?'शैक्षणिक उपक्रम':'Education and courses'} title={mr?'शालेय आणि आध्यात्मिक शिक्षण':'School and spiritual education'} />
-  <section className="section"><div className="container"><div className="course-banner"><BookOpen/><div><h2>{mr?'शालेय शिक्षण':'School education'}</h2><p>{mr?'चौथी ते बारावी इयत्तांतील शालेय शिक्षण':'School education from standard 4 through standard 12'}</p></div></div><div className="course-grid">{courses.map((course,i)=><article key={course}><span>{String(i+1).padStart(2,'0')}</span><h3>{course}</h3></article>)}</div></div></section></>
-}
-
-function Facilities({ lang }) {
-  const mr=lang==='mr'
-  const items=mr?['विद्यार्थ्यांसाठी निवास व्यवस्था','सात्त्विक आणि पौष्टिक भोजन','नाश्ता आणि दूध','RO शुद्ध पाणी','गरम पाण्याची सुविधा','सुरक्षित निवास','CCTV निगराणी','विद्यार्थ्यांच्या बौद्धिक विकासासाठी उपक्रम']:['Student residential facilities','Satvik and nutritious meals','Breakfast and milk','RO purified water','Hot water facility','Safe accommodation','CCTV monitoring','Activities for intellectual development']
-  return <><PageHero eyebrow={mr?'गुरुकुल सुविधा':'Gurukul facilities'} title={mr?'सुरक्षित आणि पोषक वातावरण':'A safe and nurturing environment'} subtitle={mr?'खालील सुविधा संस्थेने नोंदविल्याप्रमाणे प्रशासनाद्वारे पडताळणी करण्यासाठी सूचीबद्ध आहेत':'The following are listed for verification by the institution administration'} />
-  <section className="section"><div className="container"><div className="facility-grid">{items.map(item=><article key={item}><div className="icon-box"><Building2/></div><h3>{item}</h3><p>{mr?'स्थळावरील सत्यापनानंतर अधिकृत स्थिती प्रकाशित केली जाईल.':'Official status will be published after on-site verification.'}</p></article>)}</div></div></section></>
-}
-
-function Teachers({lang}) {
-  const [rows,setRows]=useState([])
-  useEffect(()=>{if(supabase)supabase.from('teachers').select('*').eq('is_published',true).order('created_at',{ascending:false}).then(({data})=>setRows(data||[]))},[])
-  return <><PageHero eyebrow={lang==='mr'?'आमचे मार्गदर्शक':'Our teachers'} title={lang==='mr'?'शिक्षक आणि मार्गदर्शक':'Teachers and guides'}/><section className="section"><div className="container">{rows.length?<div className="profile-grid">{rows.map(row=><article className="profile-card" key={row.id}>{row.photograph_url&&<img src={row.photograph_url} alt={row.name} loading="lazy"/>}<h3>{row.name}</h3>{row.designation&&<p>{row.designation}</p>}{row.subject&&<small>{row.subject}</small>}</article>)}</div>:<div className="empty-state"><Users/><h2>{lang==='mr'?'शिक्षकांची माहिती उपलब्ध नाही':'Teacher profiles are not available yet'}</h2><p>{lang==='mr'?'पद, विषय आणि अनुमतीनंतरच माहिती प्रदर्शित केली जाईल.':'Profiles will be published with approved names, designations and subjects.'}</p></div>}</div></section></>
-}
-function Gallery({lang}) {
-  const [rows,setRows]=useState([])
-  useEffect(()=>{if(supabase)supabase.from('gallery').select('*').eq('is_published',true).order('created_at',{ascending:false}).then(({data})=>setRows(data||[]))},[])
-  return <><PageHero eyebrow={lang==='mr'?'क्षणांची नोंद':'Photo gallery'} title={lang==='mr'?'गुरुकुल जीवनाचे छायाचित्र':'Photographs of Gurukul life'}/><section className="section"><div className="container">{rows.length?<div className="gallery-grid">{rows.map(row=><article key={row.id}><img src={row.image_url} alt={row.title||row.category} loading="lazy"/>{row.title&&<h3>{row.title}</h3>}<small>{row.category}</small></article>)}</div>:<div className="empty-state"><GalleryHorizontal/><h2>{lang==='mr'?'अधिकृत छायाचित्र अद्याप उपलब्ध नाहीत':'Verified photographs are not available yet'}</h2><p>{lang==='mr'?'अधिसूचित संस्थेची छायाचित्र मिळाल्यावर गॅलरी अपडेट केली जाईल.':'The gallery will be updated with photographs provided and approved by the institution.'}</p></div>}</div></section></>
-}
-
-function Students({lang}) {
-  const [rows,setRows]=useState([])
-  const [error,setError]=useState('')
-  useEffect(()=>{if(supabase)supabase.from('students').select('*').eq('is_published',true).order('created_at',{ascending:false}).then(({data,error:queryError})=>{if(queryError)setError(queryError.message);else setRows(data||[])})},[])
-  return <><PageHero eyebrow={lang==='mr'?'आमचे विद्यार्थी':'Our students'} title={lang==='mr'?'विद्यार्थी परिचय':'Student profiles'}/><section className="section"><div className="container">{error?<div className="form-status error" role="alert">{error}</div>:rows.length?<div className="profile-grid">{rows.map(row=><article className="profile-card" key={row.id}>{row.photograph_url&&<img src={row.photograph_url} alt={row.name} loading="lazy"/>}<h3>{row.name}</h3>{row.category&&<small>{row.category}</small>}{row.description&&<p>{row.description}</p>}</article>)}</div>:<div className="empty-state"><Users/><h2>{lang==='mr'?'विद्यार्थ्यांची माहिती उपलब्ध नाही':'Student profiles are not available yet'}</h2></div>}</div></section></>
-}
-
-function Events({lang}) {
-  const [rows,setRows]=useState([])
-  const [error,setError]=useState('')
-  useEffect(()=>{if(supabase)supabase.from('events').select('*').eq('is_published',true).order('event_date',{ascending:false}).then(({data,error:queryError})=>{if(queryError)setError(queryError.message);else setRows(data||[])})},[])
-  return <><PageHero eyebrow={lang==='mr'?'संस्थेतील उपक्रम':'Institution activities'} title={lang==='mr'?'कार्यक्रम':'Events'}/><section className="section"><div className="container">{error?<div className="form-status error" role="alert">{error}</div>:rows.length?<div className="profile-grid">{rows.map(row=><article className="profile-card" key={row.id}>{row.image_url&&<img src={row.image_url} alt={row.title} loading="lazy"/>}<h3>{row.title}</h3>{row.event_date&&<small>{row.event_date}</small>}{row.description&&<p>{row.description}</p>}</article>)}</div>:<div className="empty-state"><CalendarDays/><h2>{lang==='mr'?'कार्यक्रमांची माहिती उपलब्ध नाही':'No events are available yet'}</h2></div>}</div></section></>
-}
-
-function Videos({lang}) {
-  const [rows,setRows]=useState([])
-  const [error,setError]=useState('')
-  useEffect(()=>{if(supabase)supabase.from('videos').select('*').eq('is_published',true).order('created_at',{ascending:false}).then(({data,error:queryError})=>{if(queryError)setError(queryError.message);else setRows(data||[])})},[])
-  return <><PageHero eyebrow={lang==='mr'?'संस्थेचे व्हिडिओ':'Institution videos'} title={lang==='mr'?'व्हिडिओ आणि रील्स':'Videos and reels'}/><section className="section"><div className="container">{error?<div className="form-status error" role="alert">{error}</div>:rows.length?<div className="gallery-grid">{rows.map(row=><article key={row.id}>{row.thumbnail_url?<img src={row.thumbnail_url} alt={row.title} loading="lazy"/>:<div className="short-placeholder">Video</div>}<h3>{row.title}</h3><small>{row.category}</small><a className="text-link" href={row.url} target="_blank" rel="noreferrer">{lang==='mr'?'व्हिडिओ उघडा':'Open Video'} <ChevronRight size={16}/></a></article>)}</div>:<div className="empty-state"><CalendarDays/><h2>{lang==='mr'?'व्हिडिओ उपलब्ध नाहीत':'No videos are available yet'}</h2></div>}</div></section></>
-}
-
-function Notices({lang}) {
-  const [rows,setRows]=useState([])
-  const [error,setError]=useState('')
-  useEffect(()=>{if(supabase)supabase.from('notices').select('*').eq('is_published',true).order('published_at',{ascending:false}).then(({data,error:queryError})=>{if(queryError)setError(queryError.message);else setRows(data||[])})},[])
-  return <><PageHero eyebrow={lang==='mr'?'महत्वाच्या सूचना':'Important notices'} title={lang==='mr'?'सूचना फलक':'Notice board'}/><section className="section"><div className="container">{error?<div className="form-status error" role="alert">{error}</div>:rows.length?<div className="notice-list">{rows.map(row=><article key={row.id}><h2>{lang==='mr'?row.title:row.title_english||row.title}</h2>{(lang==='mr'?row.body:row.body_english||row.body)&&<p>{lang==='mr'?row.body:row.body_english||row.body}</p>}</article>)}</div>:<div className="empty-state"><CalendarDays/><h2>{lang==='mr'?'सूचना उपलब्ध नाहीत':'No notices are available yet'}</h2></div>}</div></section></>
-}
-
-function Admission({lang}) {
-  const mr=lang==='mr'
-  return <><PageHero eyebrow={mr?'प्रवेश माहिती':'Admission information'} title={mr?'ऑफलाइन प्रवेश चौकशी':'Offline admission enquiry'} subtitle={mr?'प्रवेश संस्थेशी प्रत्यक्ष किंवा फोनद्वारे करा':'Admission is handled directly with the institution'} />
-  <section className="section"><div className="container form-layout"><div className="info-card"><h2>{mr?'प्रवेश प्रक्रिया':'Admission process'}</h2><ol><li>{mr?'शाळेशी प्रत्यक्ष भेट घ्या किंवा फोन करा':'Visit the institution or call directly'}</li><li>{mr?'उपलब्ध इयत्ता आणि प्रवेश वेळ संस्थेकडून पडताळून घ्या':'Confirm available classes and timing with the institution'}</li><li>{mr?'आवश्यक कागदपत्रांची यादी संस्थेकडून घ्या':'Get the required document list from the institution'}</li><li>{mr?'संस्थेच्या अधिकृत निर्देशांनुसार प्रवेश पूर्ण करा':'Complete admission according to institutional instructions'}</li></ol><div className="notice-box">{mr?'ही वेबसाइट ऑनलाईन प्रवेश किंवा ऑनलाईन शुल्क स्वीकारत नाही.':'This website does not accept online admission or online payments.'}</div></div><div className="form-card"><h2>{mr?'संपर्क करा':'Contact the institution'}</h2><p>{ADDRESS}</p><p><Phone size={18}/> +91 {PHONE}</p><div className="contact-actions"><a className="btn primary" href={`tel:+91${PHONE}`}><Phone size={18}/>{mr?'आता कॉल करा':'Call now'}</a><a className="btn outline" href={`https://wa.me/91${PHONE}`} target="_blank" rel="noreferrer">WhatsApp</a></div></div></div></section></>
-}
-
-function Fees({lang}) {
-  const mr=lang==='mr'
-  return <><PageHero eyebrow={mr?'शुल्क माहिती':'Fee information'} title={mr?'वार्षिक शुल्क':'Annual fee'} /><section className="section"><div className="container"><div className="fee-card"><span>{mr?'वार्षिक शुल्क':'Annual fee'}</span><strong>₹25,000</strong><div className="installments"><article><small>{mr?'पहिली हप्त्याची रक्कम':'First installment'}</small><b>₹15,000</b></article><article><small>{mr?'दिवाळीनंतर दुसरी रक्कम':'Second installment after Diwali'}</small><b>₹10,000</b></article></div><p>{mr?'भरणा पद्धत: ऑफलाइन. संस्थेशी प्रत्यक्ष संपर्क करून शुल्कासंबंधी माहिती घ्या.':'Payment method: Offline. Contact the institution directly for fee-related information.'}</p><a className="btn outline" href={`https://wa.me/91${PHONE}`} target="_blank" rel="noreferrer">{mr?'शुल्क चौकशी':'Ask about fees'}</a></div></div></section></>
-}
-
-function Contact({lang}) {
-  const mr=lang==='mr'
-  return <><PageHero eyebrow={mr?'संपर्क साधा':'Contact us'} title={mr?'संस्थेशी संपर्क':'Get in touch'} /><section className="section"><div className="container form-layout"><div className="info-card"><h2>{content[lang].institute}</h2><p><MapPin/> {ADDRESS}</p><p><Phone/> +91 {PHONE}</p><div className="contact-actions"><a className="btn primary" href={`tel:+91${PHONE}`}><Phone size={18}/>{mr?'आता कॉल करा':'Call now'}</a><a className="btn outline" href={`https://wa.me/91${PHONE}`} target="_blank" rel="noreferrer">{mr?'WhatsApp':'WhatsApp'}</a></div><a className="maps-link" href="https://www.google.com/maps/search/?api=1&query=%E0%A4%B6%E0%A5%8D%E0%A4%B0%E0%A5%80%20%E0%A4%95%E0%A5%8D%E0%A4%B7%E0%A5%87%E0%A4%A4%E0%A5%8D%E0%A4%B0%20%E0%A4%95%E0%A4%BE%E0%A4%A1%E0%A5%8B%E0%A4%B3%E0%A5%80%20%E0%A4%B8%E0%A5%87%E0%A4%A8%E0%A4%97%E0%A4%BE%E0%A4%B5%20%E0%A4%B9%E0%A4%BF%E0%A4%82%E0%A4%97%E0%A5%8B%E0%A4%B2%E0%A5%80" target="_blank" rel="noreferrer">{mr?'Google Maps मध्ये पाहा':'View on Google Maps'} <ChevronRight size={16}/></a></div><div className="form-card"><h2>{mr?'प्रत्यक्ष संपर्कासाठी':'For direct contact'}</h2><p>{mr?'फोन किंवा संस्थेच्या पत्त्यावर प्रत्यक्ष भेट देऊन संस्थेच्या अधिकृत माहितीची चौकशी करा.':'Call or visit the institution directly for verified information.'}</p><a className="btn primary" href={`tel:+91${PHONE}`}>{mr?'फोन करा':'Call'}</a></div></div></section></>
-}
-
-function AdminLogin({lang}) {
-  const [status,setStatus]=useState(''); const [loading,setLoading]=useState(false)
-  const navigate=useNavigate()
-  const submit=async(e)=>{e.preventDefault();setStatus('');if(!supabase){setStatus('Supabase configuration is required.');return}setLoading(true);const data=new FormData(e.currentTarget);const {error:loginError}=await supabase.auth.signInWithPassword({email:data.get('email'),password:data.get('password')});if(loginError){setLoading(false);setStatus(loginError.message);return}const {data:access,error:accessError}=await supabase.rpc('is_admin');if(accessError||access!==true){await supabase.auth.signOut();setLoading(false);setStatus(accessError?'Unable to verify administrator access.':'This account is not authorized to access the admin panel.');return}setLoading(false);navigate('/admin/dashboard',{replace:true})}
-  useEffect(()=>{let mounted=true;const check=async()=>{if(!supabase)return;const {data}=await supabase.auth.getSession();if(!mounted||!data.session)return;const {data:allowed}=await supabase.rpc('is_admin');if(mounted&&allowed===true)navigate('/admin/dashboard',{replace:true})};check();return()=>{mounted=false}},[navigate])
-  return <section className="admin-login"><form className="form-card" onSubmit={submit}><div className="brand-mark">ॐ</div><h1>{lang==='mr'?'प्रशासक प्रवेश':'Administrator login'}</h1><p>{lang==='mr'?'फक्त अधिकृत संस्थापक प्रवेश':'Authorized founder/admin access only'}</p><label>ईमेल / Email<input name="email" type="email" autoComplete="username" required/></label><label>{lang==='mr'?'पासवर्ड':'Password'}<input name="password" type="password" autoComplete="current-password" required/></label><button className="btn primary" disabled={loading}>{loading?'...':'Login'}</button>{status&&<div className="form-status error" role="alert">{status}</div>}</form></section>
-}
-
-function ProtectedAdmin({children}) {
-  const [ready,setReady]=useState(false); const [allowed,setAllowed]=useState(false); const navigate=useNavigate()
-  useEffect(()=>{let mounted=true;const check=async()=>{if(!supabase){if(mounted)setReady(true);return}const {data,error:sessionError}=await supabase.auth.getSession();if(!mounted)return;if(sessionError){setReady(true);return}if(!data.session){setReady(true);return}const {data:authorized,error:authorizationError}=await supabase.rpc('is_admin');if(!mounted)return;setAllowed(!authorizationError&&authorized===true);setReady(true)};check();const {data:listener}=supabase?.auth.onAuthStateChange((_event,session)=>{if(!session){setAllowed(false);setReady(true);navigate('/admin/login',{replace:true})}})||{data:{subscription:null}};return()=>{mounted=false;listener?.subscription?.unsubscribe()}},[navigate])
-  if(!ready)return <div className="loading" role="status">Loading...</div>
-  if(!allowed)return <Navigate to="/admin/login" replace/>
-  return children
-}
-
-function Dashboard({lang}) {
-  const [stats,setStats]=useState({gallery:'—',teachers:'—',students:'—',events:'—',videos:'—'})
-  const [loadError,setLoadError]=useState('')
-  const [tab,setTab]=useState('overview')
-  const navigate=useNavigate()
-  useEffect(()=>{
-    if(!supabase)return
-    const load=async()=>{
-      const tables=['gallery','teachers','students','events','videos']
-      const results=await Promise.all(tables.map(table=>supabase.from(table).select('*',{count:'exact',head:true})))
-      const failed=results.find(result=>result.error)
-      if(failed){setLoadError(failed.error.message);return}
-      setStats(Object.fromEntries(tables.map((table,index)=>[table,results[index].count??0])))
-    };load()
-  },[])
-  const logout=async()=>{if(!supabase)return;const {error}=await supabase.auth.signOut();if(error){setLoadError(error.message);return}navigate('/admin/login',{replace:true})}
-  const tabs=['overview','branding','gallery','teachers','students','events','videos','social','notices','courses','facilities','fees','settings','enquiries','messages']
-  const names={branding:lang==='mr'?'संस्थेचा लोगो':'Institution logo',gallery:lang==='mr'?'छायाचित्रे':'Photos',teachers:lang==='mr'?'शिक्षक':'Teachers',students:lang==='mr'?'विद्यार्थी':'Students',events:lang==='mr'?'कार्यक्रम':'Events',videos:lang==='mr'?'व्हिडिओ':'Videos'}
-  const managed=['branding','gallery','teachers','students','events','videos','social','notices','courses','facilities']
-  return <div className="admin-shell"><aside><div className="admin-brand"><span className="brand-mark">ॐ</span><b>{lang==='mr'?'संस्थापक प्रशासन':'Institution Admin'}</b></div><nav>{tabs.map(x=><button type="button" key={x} className={tab===x?'active':''} onClick={()=>setTab(x)}>{names[x]||x}</button>)}</nav><button className="logout" type="button" onClick={logout}>{lang==='mr'?'बाहेर पडा':'Logout'}</button></aside><main><header><div><span>{lang==='mr'?'नियंत्रण कक्ष':'Control panel'}</span><h1>{names[tab]||tab}</h1></div></header><section className="admin-content">{loadError&&<div className="form-status error" role="alert">{loadError}</div>}{tab==='overview'?<div className="stat-grid">{Object.entries(stats).map(([key,val])=><button type="button" className="dashboard-card" key={key} onClick={()=>setTab(key)}><strong>{val}</strong><span>{names[key]}</span></button>)}</div>:managed.includes(tab)?<AdminManager key={tab} tab={tab} lang={lang}/>:<AdminManagerLegacy tab={tab} lang={lang}/>}</section></main></div>
-}
-
-function AdminManagerLegacy({tab,lang}) {
-  const [rows,setRows]=useState([]);const [error,setError]=useState('')
-  const table={enquiries:'admission_enquiries',messages:'contact_messages',gallery:'gallery',notices:'notices',teachers:'teachers',courses:'courses',facilities:'facilities',fees:'fee_information',settings:'site_settings'}[tab]
-  useEffect(()=>{if(!supabase||!table)return;supabase.from(table).select('*').order('created_at',{ascending:false}).then(({data,error})=>{if(error)setError(error.message);else setRows(data||[])})},[table])
-  const updateStatus=async(id,status)=>{const {error}=await supabase.from(table).update({status,updated_at:new Date().toISOString()}).eq('id',id);if(error)setError(error.message);else setRows(rows=>rows.map(r=>r.id===id?{...r,status}:r))}
-  return <div className="manager"><div className="manager-head"><h2>{tab}</h2><span>{lang==='mr'?'वास्तविक डेटाबेस नोंदी':'Live database records'}</span></div>{error&&<div className="form-status">{error}</div>}<div className="records">{rows.length?rows.map(row=><article key={row.id}>{Object.entries(row).filter(([k])=>['id','status','title','name','marathi_title','enquiry_number','reference_number','mobile','email','is_published','created_at'].includes(k)).map(([k,v])=><div key={k}><small>{k}</small><span>{typeof v==='boolean'?String(v):String(v??'—')}</span></div>) }{tab==='enquiries'&&<select value={row.status||'new'} onChange={e=>updateStatus(row.id,e.target.value)}><option value="new">New</option><option value="contacted">Contacted</option><option value="closed">Closed</option></select>}</article>):<p>{lang==='mr'?'नोंदी उपलब्ध नाहीत.':'No records found.'}</p>}</div></div>
-}
-
-function LegalPage({lang,kind}) {
-  const mr=lang==='mr'
-  const privacy=kind==='privacy'
-  if (privacy) {
-    return <><PageHero eyebrow={mr?'महत्वाची माहिती':'Important information'} title={mr?'गोपनीयता धोरण':'Privacy Policy'} /><section className="section"><div className="container prose"><h2>{mr?'माहितीचा वापर':'Information use'}</h2><p>{mr?'ही संस्था आवश्यक संपर्क आणि शैक्षणिक माहिती संस्थेच्या अधिकृत कार्यासाठी वापरते. तृतीय पक्षावरील दुवे किंवा सोशल मीडिया सेवा बाहेरच्या वेबसाइटवर उघडू शकतात.':'The institution uses necessary contact and educational information for official activities. Third-party links and social media services may open outside the website.'}</p><h2>{mr?'आम्ही कोणती माहिती संकलित करू':'Data we collect'}</h2><p>{mr?'वेबसाइट ऑनलाईन प्रवेश किंवा ऑनलाईन शुल्क स्वीकारत नाही. संस्थात्मक प्रशासकीय माहिती फक्त अधिकृत प्रशासक व्यवस्थापित करू शकतो.':'The website does not accept online admission or online payments. Institutional administrative records are managed only by authorized administrators.'}</p></div></section></>
-  }
-  return <><PageHero eyebrow={mr?'महत्वाची माहिती':'Important information'} title={mr?'नियम आणि अटी':'Terms and Conditions'} /><section className="section"><div className="container prose"><h2>{mr?'वेबसाइटचा वापर':'Website use'}</h2><p>{mr?'या वेबसाइटवरील माहिती संस्थेचे शैक्षणिक आणि आध्यात्मिक उद्देश दर्शवते. प्रवेश व शुल्क याबाबत अंतिम निर्णय संस्थेकडून प्रत्यक्ष दिला जातो.':'Information on this website represents the institution educational and spiritual purpose. Final admission and fee decisions are confirmed directly by the institution.'}</p><h2>{mr?'वाह्य सेवा':'External services'}</h2><p>{mr?'व्हिडिओ आणि सोशल मीडिया दुवे बाह्य संकेतस्थळांवर कार्यरत असू शकतात; त्या सेवांच्या उपलब्धतेवर संस्थेचे नियंत्रण नाही.':'Video and social media links may lead to external websites; the institution does not control the availability or policies of those services.'}</p></div></section></>
-}
-
-function AppRoutes() {
-  const [lang,setLang]=useState(()=>localStorage.getItem('institution-language')||'mr')
-  const logoUrl = useInstitutionLogo()
-  useEffect(() => {
-    localStorage.setItem('institution-language', lang)
-    document.documentElement.lang = lang === 'mr' ? 'mr' : 'en'
-  }, [lang])
-  useEffect(() => {
-    if (window.location.hash) return
-    const adminIndex = window.location.pathname.lastIndexOf('/admin')
-    if (adminIndex < 0) return
-    const requestedRoute = window.location.pathname.slice(adminIndex).replace(/\/+$/, '') || '/admin'
-    if (!/^\/admin(?:\/(?:login|dashboard))?$/.test(requestedRoute)) return
-    const basePath = window.location.pathname.slice(0, adminIndex)
-    window.location.replace(`${basePath ? `${basePath}/` : '/'}#${requestedRoute}`)
-  }, [])
-  return <InstitutionLogoContext.Provider value={logoUrl}><HashRouter><ScrollTop/><Routes>
-    <Route element={<Layout lang={lang} setLang={setLang}><NavigateToMain /></Layout>} />
-    <Route path="/" element={<Layout lang={lang} setLang={setLang}><Home lang={lang}/></Layout>}/>
-    <Route path="/about" element={<Layout lang={lang} setLang={setLang}><About lang={lang}/></Layout>}/>
-    <Route path="/education" element={<Layout lang={lang} setLang={setLang}><Education lang={lang}/></Layout>}/>
-    <Route path="/facilities" element={<Layout lang={lang} setLang={setLang}><Facilities lang={lang}/></Layout>}/>
-    <Route path="/teachers" element={<Layout lang={lang} setLang={setLang}><Teachers lang={lang}/></Layout>}/>
-    <Route path="/gallery" element={<Layout lang={lang} setLang={setLang}><Gallery lang={lang}/></Layout>}/>
-    <Route path="/students" element={<Layout lang={lang} setLang={setLang}><Students lang={lang}/></Layout>}/>
-    <Route path="/events" element={<Layout lang={lang} setLang={setLang}><Events lang={lang}/></Layout>}/>
-    <Route path="/videos" element={<Layout lang={lang} setLang={setLang}><Videos lang={lang}/></Layout>}/>
-    <Route path="/admission" element={<Layout lang={lang} setLang={setLang}><Admission lang={lang}/></Layout>}/>
-    <Route path="/fees" element={<Layout lang={lang} setLang={setLang}><Fees lang={lang}/></Layout>}/>
-    <Route path="/contact" element={<Layout lang={lang} setLang={setLang}><Contact lang={lang}/></Layout>}/>
-    <Route path="/privacy" element={<Layout lang={lang} setLang={setLang}><LegalPage lang={lang} kind="privacy"/></Layout>}/>
-    <Route path="/terms" element={<Layout lang={lang} setLang={setLang}><LegalPage lang={lang} kind="terms"/></Layout>}/>
-    <Route path="/notices" element={<Layout lang={lang} setLang={setLang}><Notices lang={lang}/></Layout>}/>
-    <Route path="/admin" element={<ProtectedAdmin><Dashboard lang={lang}/></ProtectedAdmin>}/>
-    <Route path="/admin/login" element={<AdminLogin lang={lang}/>}/>
-    <Route path="/admin/dashboard" element={<ProtectedAdmin><Dashboard lang={lang}/></ProtectedAdmin>}/>
-    <Route path="*" element={<Navigate to="/" replace/>}/>
-  </Routes></HashRouter></InstitutionLogoContext.Provider>
-}
-function NavigateToMain(){return null}
-
-export default AppRoutes
+@media(prefers-reduced-motion:reduce){.home-gallery-slide{animation:none}}
