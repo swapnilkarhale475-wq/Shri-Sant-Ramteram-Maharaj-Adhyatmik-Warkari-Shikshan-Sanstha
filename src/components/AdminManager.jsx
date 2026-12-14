@@ -2,7 +2,9 @@ import { useCallback, useEffect, useState } from 'react'
 import { supabase } from '../lib/supabase'
 
 const bucket = 'institution-media'
+const logoPath = 'branding/logo'
 const maxFileSize = 100 * 1024 * 1024
+const acceptedLogoTypes = ['image/jpeg', 'image/png', 'image/webp', 'image/gif']
 
 const configs = {
   gallery: {
@@ -146,6 +148,127 @@ function validateUrl(value) {
   }
 }
 
+function logoPublicUrl(setting, updatedAt) {
+  if (setting?.bucket !== bucket || typeof setting.path !== 'string' || !setting.path) return ''
+  const { data } = supabase.storage.from(bucket).getPublicUrl(setting.path)
+  const url = new URL(data.publicUrl)
+  url.searchParams.set('v', updatedAt || '')
+  return url.toString()
+}
+
+function LogoManager({ lang }) {
+  const [file, setFile] = useState(null)
+  const [logoUrl, setLogoUrl] = useState('')
+  const [status, setStatus] = useState('')
+  const [isError, setIsError] = useState(false)
+  const [saving, setSaving] = useState(false)
+  const mr = lang === 'mr'
+
+  useEffect(() => {
+    let active = true
+    if (!supabase) return () => { active = false }
+    supabase.from('site_settings').select('value,updated_at').eq('key', 'logo').maybeSingle()
+      .then(({ data, error }) => {
+        if (!active) return
+        if (error) {
+          setIsError(true)
+          setStatus(error.message)
+          return
+        }
+        setLogoUrl(data ? logoPublicUrl(data.value, data.updated_at) : '')
+      })
+    return () => { active = false }
+  }, [])
+
+  const saveLogo = async event => {
+    event.preventDefault()
+    if (!supabase || !file) return
+    const form = event.currentTarget
+    setSaving(true)
+    setStatus('')
+    setIsError(false)
+
+    const { data: sessionData, error: sessionError } = await supabase.auth.getSession()
+    if (sessionError || !sessionData.session) {
+      setIsError(true)
+      setStatus(sessionError?.message || (mr ? 'पुन्हा लॉगिन करा.' : 'Please sign in again.'))
+      setSaving(false)
+      return
+    }
+
+    const { error: uploadError } = await supabase.storage.from(bucket).upload(logoPath, file, {
+      cacheControl: '0',
+      contentType: file.type,
+      upsert: true,
+    })
+    if (uploadError) {
+      setIsError(true)
+      setStatus(uploadError.message)
+      setSaving(false)
+      return
+    }
+
+    const updatedAt = new Date().toISOString()
+    const { error: settingError } = await supabase.from('site_settings').upsert({
+      key: 'logo',
+      value: { bucket, path: logoPath },
+      updated_at: updatedAt,
+    }, { onConflict: 'key' })
+    if (settingError) {
+      setIsError(true)
+      setStatus(settingError.message)
+      setSaving(false)
+      return
+    }
+
+    setLogoUrl(logoPublicUrl({ bucket, path: logoPath }, updatedAt))
+    setFile(null)
+    form.reset()
+    setStatus(mr ? 'संस्थेचा लोगो यशस्वीरीत्या अद्ययावत केला.' : 'Institution logo updated successfully.')
+    setSaving(false)
+  }
+
+  return (
+    <div className="manager">
+      <div className="manager-head">
+        <h2>{mr ? 'संस्थेचा लोगो' : 'Institution logo'}</h2>
+        <span>{mr ? 'Supabase मधून थेट दाखवला जातो' : 'Displayed directly from Supabase'}</span>
+      </div>
+      {logoUrl && <img className="logo-manager-preview" src={logoUrl} alt={mr ? 'सध्याचा संस्थेचा लोगो' : 'Current institution logo'} />}
+      <form className="logo-manager-form" onSubmit={saveLogo}>
+        <label>
+          {mr ? 'नवीन लोगो प्रतिमा निवडा' : 'Choose a new logo image'}
+          <input
+            type="file"
+            accept={acceptedLogoTypes.join(',')}
+            required
+            onChange={event => {
+              const nextFile = event.target.files?.[0] || null
+              setFile(nextFile)
+              setStatus('')
+              setIsError(false)
+              if (nextFile && !acceptedLogoTypes.includes(nextFile.type)) {
+                setFile(null)
+                setIsError(true)
+                setStatus(mr ? 'JPEG, PNG, WebP किंवा GIF प्रतिमा निवडा.' : 'Choose a JPEG, PNG, WebP or GIF image.')
+              } else if (nextFile && nextFile.size > maxFileSize) {
+                setFile(null)
+                setIsError(true)
+                setStatus(mr ? 'फाइलचा आकार 100 MB पेक्षा कमी असावा.' : 'The file must be smaller than 100 MB.')
+              }
+            }}
+          />
+        </label>
+        <p>{mr ? 'लोगो सुरक्षितपणे विद्यमान institution-media स्टोरेजमध्ये बदलला जाईल.' : 'The logo will replace the existing file in the institution-media storage bucket.'}</p>
+        <button className="btn primary" type="submit" disabled={!file || saving}>
+          {saving ? (mr ? 'जतन होत आहे…' : 'Saving…') : (mr ? 'लोगो अद्ययावत करा' : 'Update logo')}
+        </button>
+      </form>
+      {status && <div className={`form-status${isError ? ' error' : ''}`} role={isError ? 'alert' : 'status'}>{status}</div>}
+    </div>
+  )
+}
+
 async function getRows(config) {
   const query = supabase.from(config.table).select('*')
   return config.table === 'social_links'
@@ -200,6 +323,8 @@ export default function AdminManager({ tab, lang }) {
     })
     return () => { active = false }
   }, [config])
+
+  if (tab === 'branding') return <LogoManager lang={lang} />
 
   if (!config) {
     return <div className="manager"><p>{lang === 'mr' ? 'हा विभाग उपलब्ध नाही.' : 'This section is unavailable.'}</p></div>
